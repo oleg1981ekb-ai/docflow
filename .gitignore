@@ -1,2 +1,15 @@
 # Исторические материалы не должны попадать в обычный Git-индекс.
 /docs/provenance/
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+dist/
+build/
+*.db
+*.db-journal
