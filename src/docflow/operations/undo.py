@@ -350,6 +350,33 @@ def _apply_inverse(
                     )
         return
 
+    if action == "node.recalc":
+        changes = payload.get("changes")
+        if not isinstance(changes, list):
+            raise OperationError(
+                "INVALID_AUDIT_PAYLOAD", "У node.recalc отсутствует список changes."
+            )
+        for change in changes:
+            if (
+                not isinstance(change, dict)
+                or not isinstance(change.get("node_id"), str)
+                or "old_start" not in change
+                or "old_end" not in change
+            ):
+                raise OperationError(
+                    "INVALID_AUDIT_PAYLOAD",
+                    "Запись node.recalc содержит некорректное изменение.",
+                )
+            cursor = conn.execute(
+                "UPDATE nodes SET start_date = ?, end_date = ? WHERE id = ?",
+                (change["old_start"], change["old_end"], change["node_id"]),
+            )
+            if cursor.rowcount != 1:
+                raise OperationError(
+                    "NODE_NOT_FOUND", f"Узел {change['node_id']!r} не найден при undo."
+                )
+        return
+
     raise OperationError("UNDO_NOT_SUPPORTED", f"Отмена действия {action!r} не поддерживается.")
 
 

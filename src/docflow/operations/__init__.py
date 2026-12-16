@@ -16,12 +16,15 @@ from .node import (
     node_update,
 )
 from .progress import progress_add
+from .recalc import Change, RecalcResult, recalc
 from .undo import undo
 
 __all__ = [
+    "Change",
     "GroupPreview",
     "OperationError",
     "OperationResult",
+    "RecalcResult",
     "is_group",
     "link_create",
     "link_delete",
@@ -36,5 +39,6 @@ __all__ = [
     "node_undone",
     "node_update",
     "progress_add",
+    "recalc",
     "undo",
 ]
