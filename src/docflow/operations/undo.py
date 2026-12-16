@@ -318,6 +318,36 @@ def _apply_inverse(
 
     if action == "node.delete":
         _restore_deleted_subtree(conn, payload)
+        post_delete = payload.get("post_delete")
+        if post_delete is not None:
+            if not isinstance(post_delete, dict):
+                raise OperationError(
+                    "INVALID_AUDIT_PAYLOAD", "post_delete node.delete должен быть объектом."
+                )
+            group_unform_audit_id = post_delete.get("group_unform_audit_id")
+            parent_id = post_delete.get("parent_id")
+            if group_unform_audit_id is not None:
+                if not isinstance(group_unform_audit_id, int) or not isinstance(parent_id, str):
+                    raise OperationError(
+                        "INVALID_AUDIT_PAYLOAD", "post_delete node.delete имеет неверные ссылки."
+                    )
+                group_unform = conn.execute(
+                    "SELECT action, entity_id FROM audit_log WHERE id = ?",
+                    (group_unform_audit_id,),
+                ).fetchone()
+                if group_unform != ("node.group_unform", parent_id):
+                    raise OperationError(
+                        "INVALID_AUDIT_PAYLOAD", "Связанная запись node.group_unform не найдена."
+                    )
+                cursor = conn.execute(
+                    "UPDATE nodes SET start_date = NULL, end_date = NULL, "
+                    "baseline_start = NULL, baseline_end = NULL WHERE id = ?",
+                    (parent_id,),
+                )
+                if cursor.rowcount != 1:
+                    raise OperationError(
+                        "INVALID_AUDIT_PAYLOAD", "Родитель node.delete отсутствует при undo."
+                    )
         return
 
     raise OperationError("UNDO_NOT_SUPPORTED", f"Отмена действия {action!r} не поддерживается.")
@@ -328,6 +358,22 @@ def undo(conn: sqlite3.Connection, *, actor: str = "user") -> OperationResult:
     with atomic(conn):
         target_id, action, entity_id, payload = _audit_target(conn)
         _apply_inverse(conn, action, entity_id, payload)
+        post_delete = payload.get("post_delete")
+        if action == "node.delete" and isinstance(post_delete, dict):
+            group_unform_audit_id = post_delete.get("group_unform_audit_id")
+            parent_id = post_delete.get("parent_id")
+            if group_unform_audit_id is not None:
+                write_audit(
+                    conn,
+                    actor=actor,
+                    action="op.undone",
+                    entity_type="audit",
+                    entity_id=parent_id,
+                    payload={
+                        "undone_audit_id": group_unform_audit_id,
+                        "action": "node.group_unform",
+                    },
+                )
         audit_id = write_audit(
             conn,
             actor=actor,

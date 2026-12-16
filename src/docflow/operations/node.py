@@ -10,11 +10,9 @@ from .audit import atomic, get_node, new_id, utc_now, validate_actor, write_audi
 from .errors import GroupPreview, OperationError, OperationResult
 
 NODE_TYPES = frozenset({"stage", "document", "sheet", "decision"})
+GROUP_DATE_FIELDS = ("start_date", "end_date", "baseline_start", "baseline_end")
 GROUP_CLEAR_FIELDS = (
-    "start_date",
-    "end_date",
-    "baseline_start",
-    "baseline_end",
+    *GROUP_DATE_FIELDS,
     "done_date",
     "confirmation",
     "manual_override",
@@ -78,36 +76,42 @@ def _validated_dates(start_date: str | None, end_date: str | None) -> tuple[str 
     return start, end
 
 
-def _historical_allocations(
-    conn: sqlite3.Connection,
-    parent_id: str | None,
-) -> tuple[list[int], list[str]]:
-    orders: list[int] = []
-    numbers: list[str] = []
-    cursor = conn.execute(
-        "SELECT id, parent_id, sort_order, number FROM nodes WHERE parent_id IS ?",
-        (parent_id,),
-    )
-    for row in cursor.fetchall():
-        if row[2] is not None:
-            orders.append(int(row[2]))
-        if row[3] is not None:
-            numbers.append(str(row[3]))
-
-    audits = conn.execute("SELECT action, payload FROM audit_log").fetchall()
-    for action, payload_text in audits:
+def _audit_history(conn: sqlite3.Connection) -> list[tuple[int, str, dict[str, Any]]]:
+    history: list[tuple[int, str, dict[str, Any]]] = []
+    for audit_id, action, payload_text in conn.execute(
+        "SELECT id, action, payload FROM audit_log ORDER BY id"
+    ):
         if not payload_text:
-            continue
-        try:
-            payload = json.loads(payload_text)
-        except json.JSONDecodeError as exc:
-            raise OperationError(
-                "INVALID_AUDIT_PAYLOAD", "Запись журнала содержит некорректный JSON."
-            ) from exc
+            payload: Any = {}
+        else:
+            try:
+                payload = json.loads(payload_text)
+            except json.JSONDecodeError as exc:
+                raise OperationError(
+                    "INVALID_AUDIT_PAYLOAD", "Запись журнала содержит некорректный JSON."
+                ) from exc
         if not isinstance(payload, dict):
             raise OperationError(
                 "INVALID_AUDIT_PAYLOAD", "Данные аудита должны быть JSON-объектом."
             )
+        history.append((int(audit_id), str(action), payload))
+    return history
+
+
+def _historical_sort_orders(
+    conn: sqlite3.Connection,
+    parent_id: str | None,
+) -> list[int]:
+    orders: list[int] = []
+    cursor = conn.execute(
+        "SELECT parent_id, sort_order FROM nodes WHERE parent_id IS ?",
+        (parent_id,),
+    )
+    for row in cursor.fetchall():
+        if row[1] is not None:
+            orders.append(int(row[1]))
+
+    for _, action, payload in _audit_history(conn):
         allocations: list[dict[str, Any]] = []
         if action == "node.create":
             allocations.append(payload)
@@ -142,35 +146,82 @@ def _historical_allocations(
             if allocation.get("parent_id") != parent_id:
                 continue
             order = allocation.get("sort_order")
-            number = allocation.get("number")
             if isinstance(order, int):
                 orders.append(order)
-            if isinstance(number, str):
-                numbers.append(number)
-    return orders, numbers
+    return orders
 
 
-def _number_prefix(parent_number: str | None, parent_id: str | None) -> str:
-    if not parent_number:
-        return ""
-    separator = "#" if parent_id is not None else "."
-    return f"{parent_number}{separator}"
+def _next_child_index(conn: sqlite3.Connection, parent_id: str) -> int:
+    suffixes: list[int] = []
+    for _, action, payload in _audit_history(conn):
+        allocations: list[tuple[Any, Any]] = []
+        if action == "node.create":
+            allocations.append((payload.get("parent_id"), payload.get("number")))
+        elif action == "node.group_form":
+            allocations.append(
+                (payload.get("new_child_parent_id"), payload.get("new_child_number"))
+            )
+        elif action == "node.renumber":
+            allocations.append((payload.get("parent_id"), payload.get("new_number")))
+        elif action == "node.delete":
+            snapshot = payload.get("snapshot", {})
+            if isinstance(snapshot, dict) and isinstance(snapshot.get("nodes"), list):
+                allocations.extend(
+                    (node.get("parent_id"), node.get("number"))
+                    for node in snapshot["nodes"]
+                    if isinstance(node, dict)
+                )
+        for allocated_parent_id, number in allocations:
+            if (
+                allocated_parent_id == parent_id
+                and isinstance(number, str)
+                and (match := re.search(r"#(\d+)$", number))
+            ):
+                suffixes.append(int(match.group(1)))
+    return max(suffixes, default=0) + 1
+
+
+def _group_form_to_restore(
+    conn: sqlite3.Connection,
+    parent_id: str,
+) -> tuple[int, dict[str, Any]] | None:
+    history = _audit_history(conn)
+    undone_ids = {
+        payload["undone_audit_id"]
+        for _, action, payload in history
+        if action == "op.undone" and isinstance(payload.get("undone_audit_id"), int)
+    }
+    group_forms: list[tuple[int, dict[str, Any]]] = []
+    group_unforms: list[int] = []
+    for audit_id, action, payload in history:
+        if payload.get("parent_id") != parent_id:
+            continue
+        if action == "node.group_form" and audit_id not in undone_ids:
+            cleared = payload.get("cleared")
+            if not isinstance(cleared, dict) or any(
+                field not in cleared for field in GROUP_DATE_FIELDS
+            ):
+                raise OperationError(
+                    "INVALID_AUDIT_PAYLOAD", "У node.group_form отсутствуют исходные поля."
+                )
+            group_forms.append((audit_id, cleared))
+        elif action == "node.group_unform" and audit_id not in undone_ids:
+            group_unforms.append(audit_id)
+
+    active_forms = [
+        (audit_id, cleared)
+        for audit_id, cleared in group_forms
+        if not any(unform_id > audit_id for unform_id in group_unforms)
+    ]
+    return max(active_forms, key=lambda item: item[0]) if active_forms else None
 
 
 def _allocate_position(
     conn: sqlite3.Connection,
     parent_id: str | None,
-    parent_number: str | None,
-) -> tuple[int, str]:
-    orders, numbers = _historical_allocations(conn, parent_id)
-    sort_order = max(orders, default=-1) + 1
-    prefix = _number_prefix(parent_number, parent_id)
-    suffixes = [
-        int(match.group(1))
-        for number in numbers
-        if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", number)) is not None
-    ]
-    return sort_order, f"{prefix}{max(suffixes, default=0) + 1}"
+) -> int:
+    orders = _historical_sort_orders(conn, parent_id)
+    return max(orders, default=-1) + 1
 
 
 def _link_rows(conn: sqlite3.Connection, query: str, node_id: str) -> list[dict[str, Any]]:
@@ -234,6 +285,7 @@ def node_create(
     name: str,
     node_type: str,
     parent_id: str | None = None,
+    number: str | None = None,
     start_date: str | None = None,
     end_date: str | None = None,
     executor: str | None = None,
@@ -245,6 +297,12 @@ def node_create(
     validate_actor(actor)
     if node_type not in NODE_TYPES:
         raise OperationError("INVALID_NODE_TYPE", f"Тип узла {node_type!r} не поддерживается.")
+    if parent_id is None and number is None:
+        raise OperationError("NUMBER_REQUIRED", "Для узла верхнего уровня укажите номер.")
+    if parent_id is not None and number is not None:
+        raise OperationError(
+            "NUMBER_AUTO_FOR_CHILD", "Номер вложенного узла назначается автоматически."
+        )
     if not name.strip():
         raise OperationError("EMPTY_NAME", "Название узла не может быть пустым.")
     start, end = _validated_dates(start_date, end_date)
@@ -285,14 +343,22 @@ def node_create(
                     )
 
         parent_number = parent["number"] if parent is not None else None
-        sort_order, number = _allocate_position(conn, parent_id, parent_number)
+        sort_order = _allocate_position(conn, parent_id)
+        if parent_id is None:
+            allocated_number = number
+        else:
+            if not isinstance(parent_number, str):
+                raise OperationError(
+                    "INVALID_PARENT_NUMBER", "У родителя отсутствует номер для подпункта."
+                )
+            allocated_number = f"{parent_number}#{_next_child_index(conn, parent_id)}"
         node_id = new_id()
         created_at = utc_now()
         node = {
             "id": node_id,
             "parent_id": parent_id,
             "node_type": node_type,
-            "number": number,
+            "number": allocated_number,
             "name": name,
             "sort_order": sort_order,
             "is_excluded": 0,
@@ -317,7 +383,7 @@ def node_create(
                 node_id,
                 parent_id,
                 node_type,
-                number,
+                allocated_number,
                 name,
                 sort_order,
                 executor,
@@ -380,7 +446,7 @@ def node_create(
             "parent_updated_at": parent["updated_at"],
             "new_child_id": node_id,
             "new_child_parent_id": parent_id,
-            "new_child_number": number,
+            "new_child_number": allocated_number,
             "new_child_sort_order": sort_order,
             "new_child": node,
             "cleared": cleared,
@@ -669,7 +735,7 @@ def node_delete(
 ) -> OperationResult:
     validate_actor(actor)
     with atomic(conn):
-        get_node(conn, node_id)
+        deleted_root = get_node(conn, node_id)
         cursor = conn.execute(
             "WITH RECURSIVE subtree(id, depth) AS ("
             "SELECT id, 0 FROM nodes WHERE id = ? "
@@ -748,6 +814,42 @@ def node_delete(
         for current in postorder:
             conn.execute("DELETE FROM nodes WHERE id = ?", (current,))
 
+        parent_id = deleted_root["parent_id"]
+        group_unform_audit_id: int | None = None
+        if (
+            parent_id is not None
+            and conn.execute(
+                "SELECT 1 FROM nodes WHERE parent_id = ? LIMIT 1", (parent_id,)
+            ).fetchone()
+            is None
+        ):
+            source = _group_form_to_restore(conn, parent_id)
+            if source is None:
+                restored = None
+                source_group_form_audit_id = None
+                restored_values = {field: None for field in GROUP_DATE_FIELDS}
+            else:
+                source_group_form_audit_id, cleared = source
+                restored_values = {field: cleared[field] for field in GROUP_DATE_FIELDS}
+                restored = restored_values
+            assignments = ", ".join(f"{field} = ?" for field in restored_values)
+            conn.execute(
+                f"UPDATE nodes SET {assignments}, updated_at = ? WHERE id = ?",
+                (*restored_values.values(), utc_now(), parent_id),
+            )
+            group_unform_audit_id = write_audit(
+                conn,
+                actor=actor,
+                action="node.group_unform",
+                entity_type="node",
+                entity_id=parent_id,
+                payload={
+                    "parent_id": parent_id,
+                    "restored": restored,
+                    "source_group_form_audit_id": source_group_form_audit_id,
+                },
+            )
+
         audit_id = write_audit(
             conn,
             actor=actor,
@@ -761,6 +863,10 @@ def node_delete(
                     "dependencies": dependencies,
                     "progress_log": progress_log,
                     "custom_fields": custom_fields,
+                },
+                "post_delete": {
+                    "parent_id": parent_id,
+                    "group_unform_audit_id": group_unform_audit_id,
                 },
             },
         )
@@ -791,40 +897,10 @@ def node_renumber(
         if collision is not None:
             raise OperationError("NUMBER_IN_USE", f"Номер {new_number!r} уже занят.")
 
-        cursor = conn.execute(
-            "WITH RECURSIVE subtree(id) AS ("
-            "SELECT id FROM nodes WHERE id = ? "
-            "UNION SELECT child.id FROM nodes AS child JOIN subtree ON child.parent_id = subtree.id"
-            ") SELECT nodes.id, nodes.number FROM nodes JOIN subtree USING (id)",
-            (node_id,),
+        conn.execute(
+            "UPDATE nodes SET number = ?, updated_at = ? WHERE id = ?",
+            (new_number, utc_now(), node_id),
         )
-        descendants = cursor.fetchall()
-        old_prefixes = (f"{old_number}.", f"{old_number}#")
-        replacements: dict[str, str] = {}
-        for descendant_id, descendant_number in descendants:
-            if descendant_id == node_id:
-                replacements[descendant_id] = new_number
-            elif isinstance(descendant_number, str):
-                prefix = next(
-                    (item for item in old_prefixes if descendant_number.startswith(item)), None
-                )
-                if prefix is not None:
-                    replacements[descendant_id] = (
-                        f"{new_number}{descendant_number[len(old_number) :]}"
-                    )
-        subtree_ids = set(replacements)
-        for descendant_id, number in replacements.items():
-            other = conn.execute(
-                "SELECT id FROM nodes WHERE number = ? AND id <> ?",
-                (number, descendant_id),
-            ).fetchone()
-            if other is not None and other[0] not in subtree_ids:
-                raise OperationError("NUMBER_IN_USE", f"Номер {number!r} уже занят.")
-        for descendant_id, number in replacements.items():
-            conn.execute(
-                "UPDATE nodes SET number = ?, updated_at = ? WHERE id = ?",
-                (number, utc_now(), descendant_id),
-            )
         audit_id = write_audit(
             conn,
             actor=actor,
@@ -835,8 +911,8 @@ def node_renumber(
                 "parent_id": node["parent_id"],
                 "old_number": old_number,
                 "new_number": new_number,
-                "old": {item_id: old for item_id, old in descendants},
-                "new": replacements,
+                "old": {node_id: old_number},
+                "new": {node_id: new_number},
             },
         )
         return OperationResult(entity_id=node_id, audit_id=audit_id)

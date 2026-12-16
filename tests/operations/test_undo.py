@@ -27,11 +27,19 @@ def _stage(
     parent_id: str | None = None,
     confirm_group: bool = False,
 ) -> str:
+    if parent_id is None:
+        created = conn.execute(
+            "SELECT COUNT(*) FROM audit_log WHERE action IN ('node.create', 'node.group_form')"
+        ).fetchone()
+        number = str(int(created[0]) + 1)
+    else:
+        number = None
     result = node_create(
         conn,
         name=name,
         node_type="stage",
         parent_id=parent_id,
+        number=number,
         start_date="2026-03-01",
         end_date="2026-03-05",
         confirm_group=confirm_group,
@@ -367,3 +375,55 @@ def test_undo_node_update_restores_old_fields(db_conn: sqlite3.Connection) -> No
     assert db_conn.execute(
         "SELECT name, executor, updated_at FROM nodes WHERE id = ?", (node_id,)
     ).fetchone() == ("Before", None, original_updated_at)
+
+
+def test_u12_undo_delete_also_undoes_group_unform(
+    db_conn: sqlite3.Connection,
+) -> None:
+    parent = _stage(db_conn, "Parent")
+    child = _stage(db_conn, "Child", parent_id=parent, confirm_group=True)
+
+    node_delete(db_conn, child)
+    delete_audit_id, delete_payload_text = db_conn.execute(
+        "SELECT id, payload FROM audit_log WHERE action = 'node.delete' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    delete_payload = json.loads(delete_payload_text)
+    group_unform_audit_id = delete_payload["post_delete"]["group_unform_audit_id"]
+    assert group_unform_audit_id is not None
+    assert db_conn.execute("SELECT start_date FROM nodes WHERE id = ?", (parent,)).fetchone() == (
+        "2026-03-01",
+    )
+
+    undo(db_conn)
+
+    assert db_conn.execute("SELECT parent_id FROM nodes WHERE id = ?", (child,)).fetchone() == (
+        parent,
+    )
+    assert db_conn.execute(
+        "SELECT start_date, end_date, baseline_start, baseline_end FROM nodes WHERE id = ?",
+        (parent,),
+    ).fetchone() == (None, None, None, None)
+    undone = {
+        row[0]: json.loads(row[1])
+        for row in db_conn.execute(
+            "SELECT id, payload FROM audit_log WHERE action = 'op.undone' ORDER BY id"
+        )
+    }
+    undo_payloads = [payload for payload in undone.values()]
+    assert {(payload["undone_audit_id"], payload["action"]) for payload in undo_payloads} >= {
+        (group_unform_audit_id, "node.group_unform"),
+        (delete_audit_id, "node.delete"),
+    }
+
+
+def test_u13_undo_group_unform_is_not_supported(db_conn: sqlite3.Connection) -> None:
+    db_conn.execute(
+        "INSERT INTO audit_log (created_at, actor, action, entity_type, entity_id, payload) "
+        "VALUES ('2026-03-01T00:00:00Z', 'user', 'node.group_unform', 'node', "
+        "'parent', '{}')"
+    )
+
+    with pytest.raises(OperationError) as error:
+        undo(db_conn)
+
+    assert error.value.code == "UNDO_NOT_SUPPORTED"

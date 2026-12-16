@@ -8,11 +8,19 @@ from docflow.operations import OperationError, link_create, link_delete, node_cr
 
 
 def _stage(conn: sqlite3.Connection, name: str, parent_id: str | None = None) -> str:
+    if parent_id is None:
+        created = conn.execute(
+            "SELECT COUNT(*) FROM audit_log WHERE action IN ('node.create', 'node.group_form')"
+        ).fetchone()
+        number = str(int(created[0]) + 1)
+    else:
+        number = None
     result = node_create(
         conn,
         name=name,
         node_type="stage",
         parent_id=parent_id,
+        number=number,
         start_date="2026-03-01",
         end_date="2026-03-05",
         confirm_group=parent_id is not None

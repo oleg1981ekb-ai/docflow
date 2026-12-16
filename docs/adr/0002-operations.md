@@ -12,7 +12,7 @@ SPEC §15 ставит операции после ядра и базы; §6 з�
 - D3: операции не пересчитывают сроки; backup выполняется для batch import/recalc, не здесь.
 - D4: группа — `stage` с детьми; leaf-stage преобразуется только после preview и подтверждения.
 - D5: входящие связи группы переносятся или удаляются; исходящие сохраняются.
-- D6: number создаётся автоматически; отдельный `node_renumber` не меняет внутренние ID и связи.
+- D6: номер верхнего уровня задаётся явно; номера детей выделяются по истории; `node_renumber` меняет только узел и не каскадит.
 - D7: цикл связей проверяет recursive CTE; группа раскрывается на листовые этапы.
 - D8: удаление охватывает поддерево и запрещено при наличии исполненных узлов.
 - D9: даты хранятся в ISO; date engine, recalc, CLI, backup и миграции вне TASK 2.
@@ -33,11 +33,19 @@ Undo выбирает последнюю неотменённую запись �
 | `link.create`, `progress.added` | Удалить созданную строку |
 | `link.delete` | Восстановить dependency из `payload.old` |
 | `node.delete` | Восстановить полный snapshot поддерева |
+| `node.group_unform` | Отдельно не отменяется; откатывается вместе с `node.delete` |
 | `op.undone` | Не отменяется; если кандидатов нет — `NOTHING_TO_UNDO` |
 
 `node.delete` хранит `nodes`, `dependencies`, `progress_log`, `custom_fields` в snapshot;
 restore одной транзакцией вставляет nodes от родителей к детям, затем остальные строки.
 Рост payload может потребовать сжатия или внешнего файла; это вне TASK 2.
+
+## Edge cases
+
+- Нумерация: N для child = max(N в audit_log по parent_id)+1; верхний уровень — явный number без проверки уникальности; явный number для child отклоняется; node_renumber не каскадит.
+- Удаление последнего ребёнка: даты parent восстанавливаются из group_form.cleared; пишется node.group_unform; undo(node.delete) отменяет оба действия.
+- node.group_unform отдельно не поддерживается для undo.
+- Порядок аудита при auto-unform: сначала node.group_unform, затем node.delete, чтобы node.delete содержал ID следствия.
 
 ## audit_log shape
 

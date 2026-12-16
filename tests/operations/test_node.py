@@ -29,14 +29,21 @@ def _create_stage(
     name: str,
     *,
     parent_id: str | None = None,
+    number: str | None = None,
     confirm_group: bool = False,
     transfer_incoming: str = "move",
 ) -> str:
+    if parent_id is None and number is None:
+        created = conn.execute(
+            "SELECT COUNT(*) FROM audit_log WHERE action IN ('node.create', 'node.group_form')"
+        ).fetchone()
+        number = str(int(created[0]) + 1)
     result = node_create(
         conn,
         name=name,
         node_type="stage",
         parent_id=parent_id,
+        number=number,
         start_date="2026-03-01",
         end_date="2026-03-05",
         confirm_group=confirm_group,
@@ -69,6 +76,7 @@ def test_n1_node_create_sets_baseline_order_and_audit(db_conn: sqlite3.Connectio
         db_conn,
         name="Stage",
         node_type="stage",
+        number="1",
         start_date="01.03.2026",
         end_date="05.03.2026",
     )
@@ -354,7 +362,7 @@ def test_n20_excluded_parent_cannot_become_group(db_conn: sqlite3.Connection) ->
     assert error.value.code == "EXCLUDED_PARENT_CANNOT_BE_GROUP"
 
 
-def test_n21_renumber_updates_descendant_prefix_without_changing_links(
+def test_n21_renumber_leaves_descendant_number_unchanged(
     db_conn: sqlite3.Connection,
 ) -> None:
     parent_id = _create_stage(db_conn, "Parent")
@@ -363,7 +371,7 @@ def test_n21_renumber_updates_descendant_prefix_without_changing_links(
     result = node_renumber(db_conn, parent_id, "12")
 
     assert _node(db_conn, parent_id)["number"] == "12"
-    assert _node(db_conn, child_id)["number"] == "12#1"
+    assert _node(db_conn, child_id)["number"] == child_number
     assert child_number == "1#1"
     assert result.entity_id == parent_id
     assert _last_audit(db_conn)[0] == "node.renumber"
@@ -396,6 +404,7 @@ def test_node_create_rejects_invalid_date_range(db_conn: sqlite3.Connection) -> 
             db_conn,
             name="Stage",
             node_type="stage",
+            number="1",
             start_date="2026-03-05",
             end_date="2026-03-01",
         )
@@ -403,7 +412,7 @@ def test_node_create_rejects_invalid_date_range(db_conn: sqlite3.Connection) -> 
 
 
 def test_node_create_rejects_non_stage_parent(db_conn: sqlite3.Connection) -> None:
-    doc = node_create(db_conn, name="Doc", node_type="document")
+    doc = node_create(db_conn, name="Doc", node_type="document", number="1")
     assert doc.entity_id is not None
     with pytest.raises(OperationError) as error:
         node_create(
@@ -484,3 +493,145 @@ def test_n25_node_delete_rolls_back_if_dependency_delete_fails(
         == before_fields
     )
     assert db_conn.execute("SELECT id, action FROM audit_log").fetchall() == before_audits
+
+
+def test_n26_top_level_node_requires_number(db_conn: sqlite3.Connection) -> None:
+    with pytest.raises(OperationError) as error:
+        node_create(db_conn, name="Document", node_type="document")
+
+    assert error.value.code == "NUMBER_REQUIRED"
+
+
+def test_n27_top_level_number_is_explicit_and_not_unique(db_conn: sqlite3.Connection) -> None:
+    first = node_create(db_conn, name="First", node_type="document", number="5.23.1")
+    second = node_create(db_conn, name="Second", node_type="document", number="5.23.1")
+
+    assert first.entity_id != second.entity_id
+    assert db_conn.execute("SELECT number FROM nodes ORDER BY name").fetchall() == [
+        ("5.23.1",),
+        ("5.23.1",),
+    ]
+
+
+def test_n28_child_number_is_automatic(db_conn: sqlite3.Connection) -> None:
+    parent = _create_stage(db_conn, "Parent", number="5.23.1")
+
+    with pytest.raises(OperationError) as error:
+        node_create(
+            db_conn,
+            name="Child",
+            node_type="stage",
+            parent_id=parent,
+            number="ignored",
+            start_date="2026-03-01",
+            end_date="2026-03-05",
+            confirm_group=True,
+        )
+
+    assert error.value.code == "NUMBER_AUTO_FOR_CHILD"
+    assert not is_group(db_conn, parent)
+
+
+def test_n29_child_number_indexes_are_not_reused_after_delete(
+    db_conn: sqlite3.Connection,
+) -> None:
+    parent = _create_stage(db_conn, "Parent", number="5.23.1")
+    first = _create_stage(db_conn, "First", parent_id=parent, confirm_group=True)
+    second = _create_stage(db_conn, "Second", parent_id=parent)
+    assert _node(db_conn, first)["number"] == "5.23.1#1"
+    assert _node(db_conn, second)["number"] == "5.23.1#2"
+
+    node_delete(db_conn, first)
+    third = _create_stage(db_conn, "Third", parent_id=parent)
+
+    assert _node(db_conn, third)["number"] == "5.23.1#3"
+
+
+def test_n30_renumber_does_not_cascade_to_children(db_conn: sqlite3.Connection) -> None:
+    parent = _create_stage(db_conn, "Parent", number="5.23.1")
+    child = _create_stage(db_conn, "Child", parent_id=parent, confirm_group=True)
+
+    node_renumber(db_conn, parent, "5.23.2")
+
+    assert _node(db_conn, parent)["number"] == "5.23.2"
+    assert _node(db_conn, child)["number"] == "5.23.1#1"
+
+
+def test_n31_delete_last_child_restores_group_form_dates(
+    db_conn: sqlite3.Connection,
+) -> None:
+    parent = _create_stage(db_conn, "Parent")
+    child = _create_stage(db_conn, "Child", parent_id=parent, confirm_group=True)
+    group_form_id = db_conn.execute(
+        "SELECT id FROM audit_log WHERE action = 'node.group_form' ORDER BY id DESC LIMIT 1"
+    ).fetchone()[0]
+
+    node_delete(db_conn, child)
+
+    parent_dates = db_conn.execute(
+        "SELECT start_date, end_date, baseline_start, baseline_end FROM nodes WHERE id = ?",
+        (parent,),
+    ).fetchone()
+    assert parent_dates == ("2026-03-01", "2026-03-05", "2026-03-01", "2026-03-05")
+    group_unform = db_conn.execute(
+        "SELECT id, payload FROM audit_log WHERE action = 'node.group_unform'"
+    ).fetchone()
+    assert group_unform is not None
+    group_unform_id, group_unform_text = group_unform
+    group_unform_payload = json.loads(group_unform_text)
+    assert group_unform_payload["restored"] == {
+        "start_date": "2026-03-01",
+        "end_date": "2026-03-05",
+        "baseline_start": "2026-03-01",
+        "baseline_end": "2026-03-05",
+    }
+    assert group_unform_payload["source_group_form_audit_id"] == group_form_id
+    delete_payload = json.loads(
+        db_conn.execute(
+            "SELECT payload FROM audit_log WHERE action = 'node.delete' ORDER BY id DESC LIMIT 1"
+        ).fetchone()[0]
+    )
+    assert delete_payload["post_delete"] == {
+        "parent_id": parent,
+        "group_unform_audit_id": group_unform_id,
+    }
+
+
+def test_n32_delete_last_child_without_group_form_clears_parent_dates(
+    db_conn: sqlite3.Connection,
+) -> None:
+    parent = _create_stage(db_conn, "Parent")
+    db_conn.execute(
+        "INSERT INTO nodes (id, parent_id, node_type, number, name, created_at, updated_at) "
+        "VALUES ('synthetic-child', ?, 'stage', '1#1', 'Synthetic', "
+        "'2026-03-01T00:00:00Z', '2026-03-01T00:00:00Z')",
+        (parent,),
+    )
+
+    node_delete(db_conn, "synthetic-child")
+
+    assert db_conn.execute(
+        "SELECT start_date, end_date, baseline_start, baseline_end FROM nodes WHERE id = ?",
+        (parent,),
+    ).fetchone() == (None, None, None, None)
+    payload_text = db_conn.execute(
+        "SELECT payload FROM audit_log WHERE action = 'node.group_unform'"
+    ).fetchone()[0]
+    payload = json.loads(payload_text)
+    assert payload["restored"] is None
+    assert payload["source_group_form_audit_id"] is None
+
+
+def test_n33_delete_one_of_two_children_keeps_parent_as_group(
+    db_conn: sqlite3.Connection,
+) -> None:
+    parent = _create_stage(db_conn, "Parent")
+    first = _create_stage(db_conn, "First", parent_id=parent, confirm_group=True)
+    _create_stage(db_conn, "Second", parent_id=parent)
+
+    node_delete(db_conn, first)
+
+    assert is_group(db_conn, parent)
+    assert db_conn.execute(
+        "SELECT COUNT(*) FROM audit_log WHERE action = 'node.group_unform'"
+    ).fetchone() == (0,)

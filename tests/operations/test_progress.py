@@ -12,6 +12,7 @@ def _stage(conn: sqlite3.Connection) -> str:
         conn,
         name="Stage",
         node_type="stage",
+        number="1",
         start_date="2026-03-01",
         end_date="2026-03-05",
     )
