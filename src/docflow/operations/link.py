@@ -64,10 +64,12 @@ def link_create(
             raise OperationError(
                 "INVALID_PREDECESSOR", "Предшественником может быть этап или группа."
             )
-        if successor["node_type"] != "stage" or _is_group(conn, successor):
+        if successor["node_type"] != "stage":
             raise OperationError(
                 "INVALID_SUCCESSOR", "Последователем может быть только этап без детей."
             )
+        if _is_group(conn, successor):
+            raise OperationError("SUCC_MUST_BE_STAGE", "Группа не может быть последователем связи.")
         exists = conn.execute(
             "SELECT 1 FROM dependencies WHERE pred_id = ? AND succ_id = ?",
             (pred_id, succ_id),

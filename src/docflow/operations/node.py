@@ -475,6 +475,7 @@ def node_update(
     internal_note: str | None = None,
     start_date: str | None = None,
     end_date: str | None = None,
+    manual_override: bool | None = None,
     actor: str = "user",
 ) -> OperationResult:
     validate_actor(actor)
@@ -485,7 +486,11 @@ def node_update(
         "start_date": start_date,
         "end_date": end_date,
     }
-    changes = {field: value for field, value in requested.items() if value is not None}
+    changes: dict[str, Any] = {
+        field: value for field, value in requested.items() if value is not None
+    }
+    if manual_override is not None:
+        changes["manual_override"] = int(manual_override)
     if not changes:
         raise OperationError("NO_CHANGES", "Укажите хотя бы одно поле для изменения.")
     if "name" in changes and not str(changes["name"]).strip():
@@ -495,6 +500,10 @@ def node_update(
         node = get_node(conn, node_id)
         if _is_group(conn, node) and {"start_date", "end_date"} & changes.keys():
             raise OperationError("GROUP_HAS_NO_DATES", "У группы не может быть собственных дат.")
+        if _is_group(conn, node) and "manual_override" in changes:
+            raise OperationError(
+                "GROUP_HAS_NO_MANUAL_OVERRIDE", "У группы не может быть фиксации даты."
+            )
         old = {field: node[field] for field in changes}
         old["updated_at"] = node["updated_at"]
         updates: dict[str, Any] = dict(changes)

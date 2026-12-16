@@ -114,7 +114,7 @@ def test_link_create_rejects_group_as_successor(db_conn: sqlite3.Connection) -> 
     with pytest.raises(OperationError) as error:
         link_create(db_conn, predecessor, parent)
 
-    assert error.value.code == "INVALID_SUCCESSOR"
+    assert error.value.code == "SUCC_MUST_BE_STAGE"
 
 
 def test_link_create_rejects_duplicate_dependency(db_conn: sqlite3.Connection) -> None:
