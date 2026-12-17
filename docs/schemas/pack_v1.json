@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Docflow JSON pack v1",
+  "description": "Version 1 import/export package. Leaf-stage and group-stage date rules are enforced by the application.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "nodes": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "links": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "progress_log": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/progress"
+      }
+    },
+    "custom_fields": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/customField"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "description": "Exact date in YYYY-MM-DD or DD.MM.YYYY format.",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{2}\\.[0-9]{2}\\.[0-9]{4})$"
+    },
+    "nodeReference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A package key or, where supported, the number of an existing node."
+    },
+    "node": {
+      "type": "object",
+      "required": ["key", "parent", "name"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique temporary key within this package."
+        },
+        "parent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nodeReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "node_type": {
+          "type": "string",
+          "enum": ["stage", "document", "sheet", "decision"],
+          "default": "stage"
+        },
+        "number": {
+          "type": ["string", "null"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sort_order": {
+          "type": "integer"
+        },
+        "is_excluded": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer",
+              "enum": [0, 1]
+            }
+          ],
+          "default": false
+        },
+        "manual_override": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer",
+              "enum": [0, 1]
+            }
+          ],
+          "default": false
+        },
+        "executor": {
+          "type": ["string", "null"]
+        },
+        "internal_note": {
+          "type": ["string", "null"]
+        },
+        "start": {
+          "$ref": "#/$defs/date"
+        },
+        "end": {
+          "$ref": "#/$defs/date"
+        },
+        "baseline_start": {
+          "$ref": "#/$defs/date"
+        },
+        "baseline_end": {
+          "$ref": "#/$defs/date"
+        },
+        "done_date": {
+          "$ref": "#/$defs/date"
+        },
+        "confirmation": {
+          "type": ["string", "null"]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "link": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/nodeReference"
+        },
+        "to": {
+          "$ref": "#/$defs/nodeReference"
+        },
+        "lag": {
+          "type": "integer",
+          "default": 0
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "progress": {
+      "type": "object",
+      "required": ["node", "text"],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodeReference"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string",
+          "description": "Exported for reading; import records the current actor."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "customField": {
+      "type": "object",
+      "required": ["node", "field_name", "field_type", "value"],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodeReference"
+        },
+        "field_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_type": {
+          "type": "string",
+          "enum": ["text", "number", "date", "bool"]
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
