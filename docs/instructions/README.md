@@ -10,6 +10,10 @@ updated: 2026-12-17
 | Файл | Когда читать | Владелец |
 |---|---|---|
 | 00-report.md | в конце каждой задачи | архитектор |
+| 10-verification.md | перед verify | архитектор |
+| 11-task-template.md | при выдаче TASK | архитектор |
+| 12-token-economy.md | при экономии контекста | архитектор |
+| .kilo/skills/docflow-handoff/ | при старте/resume | архитектор |
 
 Добавление новой инструкции:
 1. Файл `NN-topic.md` в этой папке, с frontmatter (owner, updated).

@@ -25,6 +25,10 @@
 
 - Отчёт по задаче → docs/instructions/00-report.md
 - Индекс инструкций → docs/instructions/README.md
+- Верификация (tiers LIGHT/NORMAL/HEAVY) → docs/instructions/10-verification.md
+- Шаблон TASK → docs/instructions/11-task-template.md
+- Token economy → docs/instructions/12-token-economy.md
+- Skill handoff (Kilo/Claude/Agent Skills) → .kilo/skills/docflow-handoff/SKILL.md
 
 ## Отчёт (R-REPORT) — обязательно
 
