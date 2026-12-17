@@ -76,6 +76,24 @@ def _validated_dates(start_date: str | None, end_date: str | None) -> tuple[str 
     return start, end
 
 
+def _compute_baseline(
+    node_type: str,
+    has_children: bool,
+    start: str | None,
+    end: str | None,
+    baseline_start: str | None,
+    baseline_end: str | None,
+) -> tuple[str | None, str | None]:
+    if node_type != "stage":
+        return baseline_start, baseline_end
+    if has_children:
+        return None, None
+    return (
+        baseline_start if baseline_start is not None else start,
+        baseline_end if baseline_end is not None else end,
+    )
+
+
 def _audit_history(conn: sqlite3.Connection) -> list[tuple[int, str, dict[str, Any]]]:
     history: list[tuple[int, str, dict[str, Any]]] = []
     for audit_id, action, payload_text in conn.execute(
@@ -354,6 +372,14 @@ def node_create(
             allocated_number = f"{parent_number}#{_next_child_index(conn, parent_id)}"
         node_id = new_id()
         created_at = utc_now()
+        baseline_start, baseline_end = _compute_baseline(
+            node_type,
+            has_children=False,
+            start=start,
+            end=end,
+            baseline_start=None,
+            baseline_end=None,
+        )
         node = {
             "id": node_id,
             "parent_id": parent_id,
@@ -367,8 +393,8 @@ def node_create(
             "internal_note": internal_note,
             "start_date": start,
             "end_date": end,
-            "baseline_start": start if node_type == "stage" else None,
-            "baseline_end": end if node_type == "stage" else None,
+            "baseline_start": baseline_start,
+            "baseline_end": baseline_end,
             "done_date": None,
             "confirmation": None,
             "created_at": created_at,
