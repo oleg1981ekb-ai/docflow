@@ -6,20 +6,19 @@ updated: 2026-12-17
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 0ac61e1c529c7a41bd35129b2c096075ff76c7bc
-- Tag: t9-instructions
-- pytest: 225 passed, 0 skipped
+- main: bd9f7dcf6a554fd7fe6bb029f5a50260570f3a5f
+- Tag: t10-handoff
+- pytest: 225 passed in 4.76s
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
 ## Done (last)
-- TASK 4.5: docs/instructions/ + R-REPORT шаблон + AGENTS.md §Инструкции/§R-REPORT
+- TASK 4.6: docs/HANDOFF.md + AGENTS.md §Старт работы (начало файла)
 
 ## Next
-- TASK 5 — CLI (Typer + Questionary, SPEC §9)
-  Backend готов: operations/, import_export/, core/date_engine.
-  Только обёртки в src/docflow/cli/ + tests/cli/ + docs/adr/0005-cli.md.
-- After: TASK 6 — XLSX export (SPEC §7.1/§7.2)
+- TASK 4.7 — skill + verification tiers + TASK template + token economy
+  (.kilo/skills/docflow-handoff/SKILL.md + docs/instructions/10-13)
+- After: TASK 5 — CLI (Typer + Questionary, SPEC §9)
 
 ## Allowed for TASK 5
 - src/docflow/cli/
