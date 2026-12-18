@@ -1,0 +1,35 @@
+---
+owner: architect
+updated: 2026-12-17
+---
+# TASK template
+## LIGHT (docs-only) — ≤25 lines
+TASK <id>: <short>
+Ветка: feat/<slug>; main HEAD: <sha>; Mode: docs-only (LIGHT).
+FILES: <list>
+CHANGES: <1 line per file>
+STOP: <preconditions, 1 line>
+VERIFY: LIGHT tier (10-verification.md)
+COMMIT: <message>
+REPORT: per docs/instructions/00-report.md (LIGHT tier)
+# >8 files or >400 lines → large_light: yes in R-REPORT
+## NORMAL — ≤50 lines
+TASK <id>: <short>
+Ветка: feat/<slug>; main HEAD: <sha>; Mode: normal.
+
+CONTEXT (refs only, no quotes):
+- SPEC: docs/SPEC.md §<N>.<M> / §<N>.<M> (read them)
+- ADR: docs/adr/<NNN>-<topic>.md
+- Prior: TASK <id> (docs/HANDOFF.md)
+§1 PRE-FLIGHT: read SPEC §; DEVIATION → STOP + citation.
+§2 DESIGN: D1–D5 short, refs to existing code.
+§3 FILES
+§4 TESTS: ≥N new, ≥<total> passed / 0 skipped
+§5 VERIFY: NORMAL tier
+§6 COMMIT+PUSH+PR (no merge)
+DON'T: <5 bullets max>
+
+REPORT: per docs/instructions/00-report.md (NORMAL tier)
+## HEAVY
+TASK <id>: <short> — HEAVY. Pre-discovery first (10-verification.md),
+then NORMAL TASK.

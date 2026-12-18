@@ -6,14 +6,14 @@ updated: 2026-12-17
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: bd9f7dcf6a554fd7fe6bb029f5a50260570f3a5f
+- main: c751a99b592697446e2804f909afaa5f13265a7d
 - Tag: t10-handoff
-- pytest: 225 passed in 4.76s
+- pytest: 225 passed in 5.04s
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
 ## Done (last)
-- TASK 4.6: docs/HANDOFF.md + AGENTS.md §Старт работы (начало файла)
+- TASK 4.6 + 4.7a (HANDOFF sync)
 
 ## Next
 - TASK 4.7 — skill + verification tiers + TASK template + token economy
@@ -45,9 +45,14 @@ updated: 2026-12-17
 ## Verify before work
 1. git branch --show-current  # main (или feat/* для своей задачи)
 2. git status --short         # clean
-3. git log --oneline -1       # см. State
+3. git log --oneline -1       # main или его потомок в feature-ветке
 4. pytest -q | tail -3        # 225 passed, 0 skipped
 5. sha256sum docs/SPEC.md | cut -c1-16  # 0dcef8aa6c7a9606
+6. git merge-base --is-ancestor $(awk '/^- main:/{print $3}' docs/HANDOFF.md) HEAD
+   # TRUE = HEAD равен HANDOFF.main или отстаёт на N merge — OK
+   # FALSE = HANDOFF разошёлся → STOP
+7. Если HEAD != HANDOFF.main (но ancestor TRUE) →
+   «HANDOFF stale by N merges — ok, обновится в следующем docs-sync»
 
 Если что-то не совпало — STOP, напиши архитектору, не «исправляй».
 
@@ -55,4 +60,5 @@ updated: 2026-12-17
 - Старт задачи: прочитай AGENTS.md → HANDOFF.md → docs/SPEC.md
   (разделы про next_task) → docs/instructions/00-report.md.
 - Конец задачи: R-REPORT per docs/instructions/00-report.md.
-- После merge: обнови HANDOFF.md (State + Done + Next).
+- После merge TASK — обновить State (main=новый merge-sha, tag).
+  Проверка состояния — ancestor-check (см. Verify before work).
