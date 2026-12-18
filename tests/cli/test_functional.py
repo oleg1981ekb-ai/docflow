@@ -305,6 +305,7 @@ def test_undo_command() -> None:
 
         dbc.default_db_path = original
 
+
 def test_object_copy_basic() -> None:
     """Test copying an object with just a root node."""
     import docflow.db.connection as dbc
@@ -339,8 +340,17 @@ def test_object_copy_basic() -> None:
         # Copy object
         result = runner.invoke(
             app,
-            ["object", "copy", "5", "6", "New Object",
-             "--start", "01.01.2026", "--end", "10.01.2026"],
+            [
+                "object",
+                "copy",
+                "5",
+                "6",
+                "New Object",
+                "--start",
+                "01.01.2026",
+                "--end",
+                "10.01.2026",
+            ],
         )
         assert result.exit_code == 0, f"Copy failed: {result.output}"
 
@@ -425,8 +435,17 @@ def test_object_copy_with_children_and_links() -> None:
         # Copy object
         result = runner.invoke(
             app,
-            ["object", "copy", "5", "7", "Copied Object",
-             "--start", "01.02.2026", "--end", "10.02.2026"],
+            [
+                "object",
+                "copy",
+                "5",
+                "7",
+                "Copied Object",
+                "--start",
+                "01.02.2026",
+                "--end",
+                "10.02.2026",
+            ],
         )
         assert result.exit_code == 0, f"Copy failed: {result.output}"
 
@@ -465,7 +484,7 @@ def test_object_copy_with_children_and_links() -> None:
         links = conn.execute(
             f"SELECT pred_id, succ_id, lag_days FROM dependencies WHERE "
             f"pred_id IN ({placeholders}) OR succ_id IN ({placeholders})",
-            new_child_ids * 2
+            new_child_ids * 2,
         ).fetchall()
         assert len(links) == 1, f"Expected 1 link, got {len(links)}"
         assert links[0][2] == 0, "Link lag not copied"
@@ -523,8 +542,17 @@ def test_object_copy_done_not_copied() -> None:
         # Copy object
         result = runner.invoke(
             app,
-            ["object", "copy", "5", "8", "Copied Object",
-             "--start", "01.01.2026", "--end", "10.01.2026"],
+            [
+                "object",
+                "copy",
+                "5",
+                "8",
+                "Copied Object",
+                "--start",
+                "01.01.2026",
+                "--end",
+                "10.01.2026",
+            ],
         )
         assert result.exit_code == 0, f"Copy failed: {result.output}"
 
@@ -604,9 +632,18 @@ def test_object_copy_source_dates() -> None:
         # Copy object with --source-dates
         result = runner.invoke(
             app,
-            ["object", "copy", "5", "9", "Copied Object",
-             "--start", "01.02.2026", "--end", "10.02.2026",
-             "--source-dates"],
+            [
+                "object",
+                "copy",
+                "5",
+                "9",
+                "Copied Object",
+                "--start",
+                "01.02.2026",
+                "--end",
+                "10.02.2026",
+                "--source-dates",
+            ],
         )
         assert result.exit_code == 0, f"Copy failed: {result.output}"
 
@@ -639,4 +676,3 @@ def test_object_copy_source_dates() -> None:
 
         conn.close()
         dbc.default_db_path = original
-

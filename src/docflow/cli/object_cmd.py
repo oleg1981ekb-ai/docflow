@@ -26,12 +26,14 @@ def _open_db(ctx: typer.Context) -> sqlite3.Connection:
 def _normalize_db_date(date_str: str) -> str:
     """Normalize a DD.MM.YYYY date string to YYYY-MM-DD."""
     from datetime import datetime
+
     dt = datetime.strptime(date_str, "%d.%m.%Y")
     return dt.strftime("%Y-%m-%d")
 
 
 def _find_object_root(
-    conn: sqlite3.Connection, root_number: str,
+    conn: sqlite3.Connection,
+    root_number: str,
 ) -> dict[str, str | None] | None:
     """Find the root node of an object given its root number."""
     rows = conn.execute(
