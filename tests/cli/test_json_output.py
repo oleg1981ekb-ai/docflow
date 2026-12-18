@@ -7,7 +7,7 @@ from typer.testing import CliRunner
 from docflow.cli.main import app
 
 
-def test_object_list_json_structure():
+def test_object_list_json_structure() -> None:
     """Test object list --json returns a list."""
     import pathlib
     import tempfile
@@ -34,7 +34,7 @@ def test_object_list_json_structure():
         dbc.default_db_path = original
 
 
-def test_find_json():
+def test_find_json() -> None:
     """Test find command with --json."""
     import pathlib
     import tempfile
@@ -61,7 +61,7 @@ def test_find_json():
         dbc.default_db_path = original
 
 
-def test_due_json():
+def test_due_json() -> None:
     """Test due command with --json."""
     import pathlib
     import tempfile
@@ -88,7 +88,7 @@ def test_due_json():
         dbc.default_db_path = original
 
 
-def test_field_list_json():
+def test_field_list_json() -> None:
     """Test field list --json."""
     import pathlib
     import tempfile

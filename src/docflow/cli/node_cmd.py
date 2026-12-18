@@ -2,6 +2,7 @@
 
 import sqlite3
 
+import questionary  # noqa: F401
 import typer
 
 from docflow.cli._common import (
@@ -43,7 +44,7 @@ def add(
     end: str | None = typer.Option(None, "--end", help="End date DD.MM.YYYY"),
     parent: str | None = typer.Option(None, "--parent", help="Parent node number/ID"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Add a new node."""
     conn = _open_db(ctx)
     try:
@@ -85,7 +86,7 @@ def edit(
     end: str | None = typer.Option(None, "--end", help="New end date DD.MM.YYYY"),
     pin: bool | None = typer.Option(None, "--pin/--unpin", help="Set/unset manual override"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Edit a node's fields."""
     conn = _open_db(ctx)
     try:
@@ -121,15 +122,13 @@ def done(
     confirmation: str = typer.Option(..., "--confirmation", help="Confirmation text"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Mark a node as done."""
     conn = _open_db(ctx)
     try:
         node_id = resolve_node(conn, number)
         interactive = is_interactive(json_mode) and not yes
         if interactive:
-            from docflow.cli._common import questionary
-
             confirmed = questionary.confirm("Подтвердить исполнение?").ask()
             if not confirmed:
                 emit({"cancelled": True})
@@ -162,15 +161,13 @@ def undone(
     reason: str = typer.Option(..., "--reason", help="Reason for unlocking"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Unmark a previously done node."""
     conn = _open_db(ctx)
     try:
         node_id = resolve_node(conn, number)
         interactive = is_interactive(json_mode) and not yes
         if interactive:
-            from docflow.cli._common import questionary
-
             confirmed = questionary.confirm("Разблокировать этап?").ask()
             if not confirmed:
                 emit({"cancelled": True})
@@ -196,15 +193,13 @@ def exclude(
     number: str = typer.Argument(..., help="Node number or ID"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Exclude a node from calculation."""
     conn = _open_db(ctx)
     try:
         node_id = resolve_node(conn, number)
         interactive = is_interactive(json_mode) and not yes
         if interactive:
-            from docflow.cli._common import questionary
-
             confirmed = questionary.confirm("Исключить этап?").ask()
             if not confirmed:
                 emit({"cancelled": True})
@@ -229,7 +224,7 @@ def include(
     ctx: typer.Context,
     number: str = typer.Argument(..., help="Node number or ID"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Include a previously excluded node."""
     conn = _open_db(ctx)
     try:
@@ -254,15 +249,13 @@ def delete(
     number: str = typer.Argument(..., help="Node number or ID"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Delete a node and its subtree."""
     conn = _open_db(ctx)
     try:
         node_id = resolve_node(conn, number)
         interactive = is_interactive(json_mode) and not yes
         if interactive:
-            from docflow.cli._common import questionary
-
             confirmed = questionary.confirm("Удалить этап и все подпункты?").ask()
             if not confirmed:
                 emit({"cancelled": True})
@@ -288,7 +281,7 @@ def renumber(
     number: str = typer.Argument(..., help="Current node number or ID"),
     new_number: str = typer.Argument(..., help="New node number"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Change a node's number."""
     conn = _open_db(ctx)
     try:
@@ -319,15 +312,13 @@ def baseline_revise(
     reason: str = typer.Option(..., "--reason", help="Reason for revision"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Revise baseline dates for a node."""
     conn = _open_db(ctx)
     try:
         node_id = resolve_node(conn, number)
         interactive = is_interactive(json_mode) and not yes
         if interactive:
-            from docflow.cli._common import questionary
-
             confirmed = questionary.confirm("Пересмотреть базовый план?").ask()
             if not confirmed:
                 emit({"cancelled": True})

@@ -5,6 +5,15 @@ import sqlite3
 import sys
 from typing import Any
 
+__all__ = [
+    "resolve_node",
+    "emit",
+    "is_interactive",
+    "open_db_connection",
+    "format_date_ru",
+    "handle_error",
+]
+
 import typer
 
 from docflow.cli.errors import handle_error  # noqa: F401
@@ -39,7 +48,7 @@ def emit(data: Any, json_mode: bool = False) -> None:
             typer.echo(str(data))
 
 
-def _render_dict(d: dict, indent: int = 0) -> None:
+def _render_dict(d: dict[str, Any], indent: int = 0) -> None:
     prefix = "  " * indent
     for key, value in d.items():
         if isinstance(value, dict):
@@ -56,7 +65,7 @@ def _render_dict(d: dict, indent: int = 0) -> None:
             typer.echo(f"{prefix}{key}: {value}")
 
 
-def _render_list(items: list) -> None:
+def _render_list(items: list[Any]) -> None:
     for item in items:
         if isinstance(item, dict):
             _render_dict(item)

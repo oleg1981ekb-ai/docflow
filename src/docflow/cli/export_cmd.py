@@ -19,7 +19,7 @@ def export_json(
     file_path: str = typer.Argument(..., help="Path to export JSON file"),
     object_id: str | None = typer.Option(None, "--object", help="Object/root node ID"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Export data to JSON pack."""
     conn = open_db_connection()
     try:

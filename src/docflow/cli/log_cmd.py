@@ -31,7 +31,7 @@ def add(
     text: str = typer.Argument(..., help="Progress log text"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Add a progress log entry."""
     conn = _open_db(ctx)
     try:

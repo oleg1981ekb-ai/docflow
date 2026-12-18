@@ -22,7 +22,7 @@ def set(
     field_name: str = typer.Argument(..., help="Field name"),
     field_value: str = typer.Argument(..., help="Field value"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Set a custom field value."""
     conn = open_db_connection()
     try:
@@ -53,7 +53,7 @@ def list(
     ctx: typer.Context,
     number: str = typer.Argument(..., help="Node number or ID"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """List custom fields for a node."""
     conn = open_db_connection()
     try:
@@ -83,7 +83,7 @@ def delete(
     number: str = typer.Argument(..., help="Node number or ID"),
     field_name: str = typer.Argument(..., help="Field to delete"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Delete a custom field."""
     conn = open_db_connection()
     try:

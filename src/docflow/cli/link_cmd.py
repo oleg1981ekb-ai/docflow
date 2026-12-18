@@ -29,7 +29,7 @@ def add(
     successor: str = typer.Argument(..., help="Successor node number/ID"),
     lag: int = typer.Option(0, "--lag", help="Lag in days (can be negative)"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Add a dependency link."""
     conn = _open_db(ctx)
     try:
@@ -56,7 +56,7 @@ def delete(
     ctx: typer.Context,
     link_id: str = typer.Argument(..., help="Link ID to delete"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Delete a dependency link."""
     conn = _open_db(ctx)
     try:
@@ -77,7 +77,7 @@ def delete(
 def list(
     ctx: typer.Context,
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """List all dependency links."""
     conn = _open_db(ctx)
     try:

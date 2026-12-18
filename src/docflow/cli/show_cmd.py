@@ -30,7 +30,7 @@ def show(
     number: str = typer.Argument(..., help="Node number or ID to show"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     depth: int = typer.Option(1, "--depth", help="Recursion depth for children"),
-):
+) -> None:
     """Show node card with details."""
     conn = _open_db(ctx)
     try:

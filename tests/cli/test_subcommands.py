@@ -5,7 +5,7 @@ from typer.testing import CliRunner
 from docflow.cli.main import app
 
 
-def test_object_subcommands():
+def test_object_subcommands() -> None:
     """Test object subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["object", "--help"])
@@ -16,7 +16,7 @@ def test_object_subcommands():
     assert "copy" in result.output
 
 
-def test_node_subcommands():
+def test_node_subcommands() -> None:
     """Test node subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["node", "--help"])
@@ -36,7 +36,7 @@ def test_node_subcommands():
         assert cmd in result.output
 
 
-def test_link_subcommands():
+def test_link_subcommands() -> None:
     """Test link subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["link", "--help"])
@@ -46,7 +46,7 @@ def test_link_subcommands():
     assert "list" in result.output
 
 
-def test_log_subcommands():
+def test_log_subcommands() -> None:
     """Test log subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["log", "--help"])
@@ -54,7 +54,7 @@ def test_log_subcommands():
     assert "add" in result.output
 
 
-def test_show_subcommands():
+def test_show_subcommands() -> None:
     """Test show command (no subcommands)."""
     runner = CliRunner()
     result = runner.invoke(app, ["show", "--help"])
@@ -62,21 +62,21 @@ def test_show_subcommands():
     # show is a direct command, not a sub-app
 
 
-def test_find_subcommands():
+def test_find_subcommands() -> None:
     """Test find command."""
     runner = CliRunner()
     result = runner.invoke(app, ["find", "--help"])
     assert result.exit_code == 0
 
 
-def test_due_subcommands():
+def test_due_subcommands() -> None:
     """Test due command."""
     runner = CliRunner()
     result = runner.invoke(app, ["due", "--help"])
     assert result.exit_code == 0
 
 
-def test_field_subcommands():
+def test_field_subcommands() -> None:
     """Test field subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["field", "--help"])
@@ -86,7 +86,7 @@ def test_field_subcommands():
     assert "delete" in result.output
 
 
-def test_history_subcommands():
+def test_history_subcommands() -> None:
     """Test history command help."""
     runner = CliRunner()
     result = runner.invoke(app, ["history", "--help"])
@@ -94,7 +94,7 @@ def test_history_subcommands():
     # history is a top-level command taking a number argument
 
 
-def test_import_subcommands():
+def test_import_subcommands() -> None:
     """Test import subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["import", "--help"])
@@ -102,7 +102,7 @@ def test_import_subcommands():
     assert "import-json" in result.output
 
 
-def test_export_subcommands():
+def test_export_subcommands() -> None:
     """Test export subcommands."""
     runner = CliRunner()
     result = runner.invoke(app, ["export", "--help"])
@@ -110,7 +110,7 @@ def test_export_subcommands():
     assert "export-json" in result.output
 
 
-def test_undo_subcommands():
+def test_undo_subcommands() -> None:
     """Test undo command."""
     runner = CliRunner()
     result = runner.invoke(app, ["undo", "--help"])

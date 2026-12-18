@@ -26,7 +26,7 @@ def find(
     ctx: typer.Context,
     query: str = typer.Argument(..., help="Search substring for name/number"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Find nodes by substring in name/number."""
     conn = _open_db(ctx)
     try:

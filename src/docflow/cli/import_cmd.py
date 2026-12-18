@@ -20,7 +20,7 @@ def import_json(
     dry_run: bool = typer.Option(False, "--dry-run", help="Validate without applying"),
     actor: str = typer.Option("user", "--actor", help="Actor: user or agent"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Import data from JSON pack."""
     conn = open_db_connection()
     try:

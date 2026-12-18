@@ -23,7 +23,7 @@ def history(
     number: str = typer.Argument(..., help="Node number or ID"),
     entity_type: str = typer.Option("node", "--entity-type", help="Entity type: node, link, etc."),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Show audit history for a node."""
     conn = open_db_connection()
     try:
@@ -56,7 +56,7 @@ def undo(
     ctx: typer.Context,
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Undo the last operation."""
     conn = open_db_connection()
     try:

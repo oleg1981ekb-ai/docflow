@@ -26,7 +26,7 @@ def due(
     ctx: typer.Context,
     days: int = typer.Option(7, "--days", help="Look ahead days (default 7)"),
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
-):
+) -> None:
     """Show overdue and upcoming due stages."""
     conn = _open_db(ctx)
     try:

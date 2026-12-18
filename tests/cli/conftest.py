@@ -3,6 +3,7 @@
 import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -28,7 +29,7 @@ def cli_conn(db_conn: sqlite3.Connection) -> sqlite3.Connection:
 
 
 @pytest.fixture
-def cli_runner():
+def cli_runner() -> Any:
     from typer.testing import CliRunner
 
     return CliRunner()

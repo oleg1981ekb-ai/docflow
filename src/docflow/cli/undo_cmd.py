@@ -16,7 +16,7 @@ def undo(
     ctx: typer.Context,
     json_mode: bool = typer.Option(False, "--json", help="Output in JSON format"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),
-):
+) -> None:
     """Undo the last operation."""
     conn = open_db_connection()
     try:

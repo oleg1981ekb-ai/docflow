@@ -5,7 +5,7 @@ from typer.testing import CliRunner
 from docflow.cli.main import app
 
 
-def test_version_option():
+def test_version_option() -> None:
     """Test --version flag."""
     runner = CliRunner()
     result = runner.invoke(app, ["--version"])
@@ -13,7 +13,7 @@ def test_version_option():
     assert "docflow" in result.output
 
 
-def test_help_output():
+def test_help_output() -> None:
     """Test --help flag."""
     runner = CliRunner()
     result = runner.invoke(app, ["--help"])
@@ -23,7 +23,7 @@ def test_help_output():
     assert "node" in result.output
 
 
-def test_subcommand_registration():
+def test_subcommand_registration() -> None:
     """Test that sub-commands are registered."""
     runner = CliRunner()
     result = runner.invoke(app, ["--help"])
