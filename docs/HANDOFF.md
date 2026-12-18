@@ -9,20 +9,23 @@ updated: 2026-12-18
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: d603cf04edb44002f12b3f63fe05c9ffbacfd25b
+- main: 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0
 - Tag: t12-cli → d603cf04 (annotated)
-- pytest: 259 passed (2026-12-18)
+- pytest: 259 passed, 0 skipped
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
 ## Done (last)
 - TASK 5: CLI — Typer + Questionary (SPEC §9)
 - TASK 5 MERGE + 5-MERGE-FIX2: tag t12-cli → d603cf04
+- TASK 6.5: подготовка передачи архитектору Claude (PR #12, feat/claude-architect)
+- PR #12 (feat/claude-architect): документы для архитектора Claude
 
 ## Next
-- TASK 6 — XLSX (SPEC §7.1, §7.2) → v1.0.0 (после merge)
+- TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →
+  v1.0.0 после 6.1
 
-## Allowed for TASK 5
+## Allowed for TASK 5 (заменяется задачей TASK 6)
 - src/docflow/cli/
 - tests/cli/
 - docs/adr/0005-cli.md
@@ -33,6 +36,11 @@ updated: 2026-12-18
 - docs/SPEC.md, AGENTS.md, README.md, pyproject.toml, .gitignore
   (правки только через архитектора)
 - merge в main без approve (PR → ждём approve)
+
+## Open decisions
+- D-1: контракт export (XLSX) — по рекомендациям архитектора
+- D-2: маркер светофора — по рекомендациям архитектора
+- Статус: Proposed. Ссылка на ADR-0006 — после создания ADR.
 
 ## Known traps
 - длинные выводы команд в чате обрезаются → base64 (fold -w 0) или
@@ -45,12 +53,14 @@ updated: 2026-12-18
   оставлять half-done changes в рабочем дереве
 - ruff format вне ревью — требует approve в PR; commit d603cf0 (style) сделан вне
   ревью без merge-gate; не повторять без approve (Known deviation, TASK 6)
+- mypy baseline = 5 ошибок в tests/cli/test_functional.py (закрывает chore-задача)
+- export сейчас = группа с export-json, ID вместо номера
 
 ## Verify before work
 1. git branch --show-current  # main (или feat/* для своей задачи)
 2. git status --short         # clean
 3. git log --oneline -1       # main или его потомок в feature-ветке
-4. pytest -q | tail -3        # 225 passed, 0 skipped
+4. pytest -q | tail -3        # 259 passed, 0 skipped
 5. sha256sum docs/SPEC.md | cut -c1-16  # 0dcef8aa6c7a9606
 6. git merge-base --is-ancestor $(awk '/^- main:/{print $3}' docs/HANDOFF.md) HEAD
    # TRUE = HEAD равен HANDOFF.main или отстаёт на N merge — OK

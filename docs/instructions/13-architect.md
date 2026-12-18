@@ -18,6 +18,7 @@ Ancestor TRUE = HANDOFF stale by N merges — OK (обновится в след
 docs-sync). Ancestor FALSE = STOP, напиши, что расходится.
 
 ## Как выдавать TASK
+Порядок чтения для нового архитектора: CLAUDE.md → AGENTS.md → HANDOFF → ADR по теме.
 По docs/instructions/11-task-template.md (LIGHT/NORMAL/HEAVY).
 - refs на docs/SPEC.md § и docs/adr/ — НЕ цитаты (12-token-economy.md).
 - PRE-FLIGHT (10 Q для NORMAL; 0 для LIGHT; pre-discovery для HEAVY).
@@ -32,6 +33,8 @@ format/mypy tail'ы), Git (commit, ls-remote feat, ls-remote main,
 PR url), Deviations, Next Step. Пропуск поля = PARTIAL.
 Проверь: реальные выводы (не «PASS»), untouched diff, pre-flight Q,
 sha не выдуман (git rev-parse / ls-remote — реальные hex).
+Проверь: решение зафиксировано в ADR/HANDOFF (если задача приняла
+архитектурное решение).
 Решение: APPROVE | REFINE (что именно) | BLOCKED (цитата SPEC).
 
 ## Как выдавать MERGE TASK
