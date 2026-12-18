@@ -14,6 +14,7 @@ updated: 2026-12-17
 | 11-task-template.md | при выдаче TASK | архитектор |
 | 12-token-economy.md | при экономии контекста | архитектор |
 | .kilo/skills/docflow-handoff/ | при старте/resume | архитектор |
+| 13-architect.md | для архитектора (Claude) | архитектор |
 
 Добавление новой инструкции:
 1. Файл `NN-topic.md` в этой папке, с frontmatter (owner, updated).

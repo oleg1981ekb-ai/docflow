@@ -2,23 +2,25 @@
 owner: architect
 updated: 2026-12-17
 ---
+owner: architect
+updated: 2026-12-18
+---
 # HANDOFF — docflow
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: c751a99b592697446e2804f909afaa5f13265a7d
-- Tag: t10-handoff
-- pytest: 225 passed in 5.04s
+- main: d603cf04edb44002f12b3f63fe05c9ffbacfd25b
+- Tag: t12-cli → d603cf04 (annotated)
+- pytest: 259 passed (2026-12-18)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
 ## Done (last)
-- TASK 4.6 + 4.7a (HANDOFF sync)
+- TASK 5: CLI — Typer + Questionary (SPEC §9)
+- TASK 5 MERGE + 5-MERGE-FIX2: tag t12-cli → d603cf04
 
 ## Next
-- TASK 4.7 — skill + verification tiers + TASK template + token economy
-  (.kilo/skills/docflow-handoff/SKILL.md + docs/instructions/10-13)
-- After: TASK 5 — CLI (Typer + Questionary, SPEC §9)
+- TASK 6 — XLSX (SPEC §7.1, §7.2) → v1.0.0 (после merge)
 
 ## Allowed for TASK 5
 - src/docflow/cli/
@@ -41,6 +43,8 @@ updated: 2026-12-17
 - read-only верификация = R-REPORT <N>-FIX, без коммитов
 - при нехватке контекста/токенов — stop + обновить HANDOFF, не
   оставлять half-done changes в рабочем дереве
+- ruff format вне ревью — требует approve в PR; commit d603cf0 (style) сделан вне
+  ревью без merge-gate; не повторять без approve (Known deviation, TASK 6)
 
 ## Verify before work
 1. git branch --show-current  # main (или feat/* для своей задачи)
