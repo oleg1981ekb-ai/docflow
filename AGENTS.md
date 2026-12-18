@@ -29,6 +29,7 @@
 - Шаблон TASK → docs/instructions/11-task-template.md
 - Token economy → docs/instructions/12-token-economy.md
 - Skill handoff (Kilo/Claude/Agent Skills) → .kilo/skills/docflow-handoff/SKILL.md
+- Архитектор → docs/instructions/13-architect.md
 
 ## Отчёт (R-REPORT) — обязательно
 
