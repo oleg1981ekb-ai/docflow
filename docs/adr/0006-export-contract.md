@@ -9,7 +9,7 @@ status: Accepted
 SPEC §7.2 defines XLSX export, §9 defines CLI surface, §10 defines node numbering.
 The export command supports `--object <номер>` or `--all`, with `--out`, `--hide-done`,
 `--traffic-light`, and `--title` (для `--all`). Object number is the node number from
-the chart per §10 (e.g. `5`, `5#1`), not the database ID. JSON package export moves
+the chart per §10, not the database ID. JSON package export moves
 to `export-json <файл>` на верхнем уровне; `--object` accepts a node number.
 Устаревший вызов `export export-json` удаляется без алиаса.
 
@@ -20,16 +20,16 @@ to `export-json <файл>` на верхнем уровне; `--object` accepts
 - **D2**: JSON-пакет переносится в `export-json <файл>` на верхнем уровне; аргумент
   `--object` принимает номер узла. Внутренний ID передаётся только через advanced
   `--id`.
-- **D3**: В XLSX «Дата окончания» остаётся значением типа дата; прежний вызов
-  `export export-json` удаляется без алиаса (до v1.0.0).
-- **D4**: Светофор = заливка + маркер в числовом формате ячейки; столбцов сверх A–F
-  нет. Если проверка не пройдена, запасной вариант: ADR-0006 получает
-  Superseded-by ADR-0007.
-- **D5**: (отсутствует — смотри ADR-0007).
+- **D3**: прежний вызов `export export-json` удаляется без алиаса (до v1.0.0).
+- **D4**: в XLSX «Дата окончания» остаётся значением типа дата (не текст); светофор =
+  заливка + маркер в числовом формате ячейки; столбцов сверх A–F нет.
+- **D5**: набор маркеров и вердикт отображения (LibreOffice, Excel если доступен)
+  фиксируются в ADR-0007 (TASK 6); если проверка не пройдена, запасной вариант:
+  легенда и текстовый статус вне A–F, а ADR-0006 получает Superseded-by.
 
 ## Consequences
-- Ломающее изменение CLI TASK 5 (2 теста: test_subcommands.py:105, test_structure.py:42
-  правятся в TASK 6.1).
+- Ломающее изменение CLI TASK 5 (2 теста: test_subcommands.py:105,
+  test_structure.py:42 правятся в TASK 6.1).
 - Реализация в TASK 6.1; библиотека XLSX (TASK 6) от CLI не зависит.
 
 ## Refs
