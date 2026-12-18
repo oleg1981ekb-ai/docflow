@@ -13,6 +13,7 @@ VERIFY: LIGHT tier (10-verification.md)
 COMMIT: <message>
 REPORT: per docs/instructions/00-report.md (LIGHT tier)
 # >8 files or >400 lines → large_light: yes in R-REPORT
+## DoD: если задача приняла архитектурное решение, ADR и HANDOFF обновлены.
 ## NORMAL — ≤50 lines
 TASK <id>: <short>
 Ветка: feat/<slug>; main HEAD: <sha>; Mode: normal.
