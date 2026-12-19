@@ -7,6 +7,7 @@
 | 0003 | Date engine and recalculation | Accepted | 2026-12-16 |
 | 0004 | Versioned JSON pack import/export | Accepted | 2026-12-17 |
 | 0005 | CLI Surface (Typer + Questionary) | Accepted | 2026-12-18 |
+| 0006 | Export contract and traffic-light marker | Accepted | 2026-12-18 |
 
 ## Правила реестра
 
