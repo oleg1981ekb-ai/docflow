@@ -33,3 +33,6 @@ updated: 2026-12-17
 - R-REPORT −30%
 - Rounds per TASK −40%
 - Total: ~50–60% fewer tokens per cycle
+
+## architect data
+Архитектор берет данные сам из репозитория (sha256, Untouched, ancestor, HEAD^1/HEAD^2, ls-remote, список файлов, spec sha). Исполнитель не присылает: sha256, Untouched, ancestor, HEAD^1/HEAD^2, ls-remote, список файлов, spec sha.

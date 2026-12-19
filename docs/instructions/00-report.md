@@ -1,7 +1,7 @@
 ---
 owner: architect
 applies_to: all-tasks
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 # R-REPORT — обязательный формат отчёта
 
@@ -14,9 +14,27 @@ updated: 2026-12-17
 - BLOCKED — обязательна цитата из docs/SPEC.md.
 - Если транспорт обрезает длинные блоки — используй base64 (одной
   строкой) и/или KEY:value чек-лист (см. R-REPORT 4-FIX2).
-- Формат-поля: Status / Spec Match / Summary / TIME_MIN / Branch /
-  HEAD / Changes (sha256) / Verification (tail'ы) / Git (commit,
-  ls-remote feat, ls-remote main, PR url) / Deviations / Next Step.
+
+## R-LINE (по умолчанию, одна строка, пока нет CI)
+R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | pytest: <tail -1> | mypy: <tail -1> | ruff: <check>/<format> | dev: <none или кратко>
+
+## R-LINE-CI (после merge CI-ACTIONS)
+R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | dev: <none или кратко>
+
+## Правила R-LINE
+- DONE только после коммита, push и PR (если задача их требует).
+- Любая правка вне Allowed, лишний коммит, расхождение с заданием идут в dev.
+- «none» только при их отсутствии.
+- В последнем сообщении только эта строка, без вступления и заключения.
+
+## Полный отчёт (KEY:value, реальные выводы)
+Только в трёх случаях:
+1. STOP / BLOCKED
+2. FIX-цикл
+3. Архитектор явно запросил.
+
+Старый длинный шаблон остаётся для этих случаев; дубли полей между разделами убрать.
+Многострочный Verification: блок после ключа, каждая строка с отступом 2 пробела.
 
 ## Базовая форма (main TASK)
 
