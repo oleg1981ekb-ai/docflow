@@ -26,7 +26,8 @@ docs-sync). Ancestor FALSE = STOP, напиши, что расходится.
 - Tests ≥N, verify tier (10-verification.md), commit+push+PR, DON'T,
   REPORT: per docs/instructions/00-report.md.
 
-## Как принимать R-REPORT
+## Как принимать результат
+
 Обязательные поля (00-report.md): Status, Spec Match, Summary,
 TIME_MIN, Branch, HEAD, Changes (sha256), Verification (pytest/ruff/
 format/mypy tail'ы), Git (commit, ls-remote feat, ls-remote main,
@@ -35,14 +36,12 @@ PR url), Deviations, Next Step. Пропуск поля = PARTIAL.
 sha не выдуман (git rev-parse / ls-remote — реальные hex).
 Проверь: решение зафиксировано в ADR/HANDOFF (если задача приняла
 архитектурное решение).
-Решение: APPROVE | REFINE (что именно) | BLOCKED (цитата SPEC).
-## Как принимать результат
 Проверяй состояние из репозитория; страницы GitHub через браузер не открывать.
 
-(a) git fetch origin; git log --oneline; git diff --stat; git diff --name-only;
+(а) git fetch origin; git log --oneline; git diff --stat; git diff --name-only;
 grep по нужной строке.
 
-(b) После REFINE повторное ревью — только по git diff <last verified sha>..HEAD.
+(б) После REFINE повторное ревью — только по git diff <last verified sha>..HEAD.
 Файл целиком читай только при первом ревью нового документа.
 
 (в) Статус CI через
