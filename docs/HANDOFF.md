@@ -20,6 +20,7 @@ updated: 2026-12-18
 - TASK 5 MERGE + 5-MERGE-FIX2: tag t12-cli → d603cf04
 - TASK 6.5: подготовка передачи архитектору Claude (PR #12, feat/claude-architect)
 - PR #12 (feat/claude-architect): документы для архитектора Claude
+- REPORT-LEAN: R-LINE, diff-only review, standard task start (docs/instructions/00-report.md, 11-task-template.md, 12-token-economy.md, 13-architect.md)
 
 ## Next
 - TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →
@@ -55,6 +56,7 @@ updated: 2026-12-18
   ревью без merge-gate; не повторять без approve (Known deviation, TASK 6)
 - mypy baseline = 5 ошибок в tests/cli/test_functional.py (закрывает chore-задача)
 - export сейчас = группа с export-json, ID вместо номера
+- системный промпт Kilo ограничивает ответ четырьмя строками, поэтому форма отчёта — одна строка
 
 ## Verify before work
 1. git branch --show-current  # main (или feat/* для своей задачи)

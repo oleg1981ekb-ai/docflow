@@ -11,7 +11,14 @@ CHANGES: <1 line per file>
 STOP: <preconditions, 1 line>
 VERIFY: LIGHT tier (10-verification.md)
 COMMIT: <message>
-REPORT: per docs/instructions/00-report.md (LIGHT tier)
+§0 START:
+ 1. git fetch origin ; git checkout main && git pull --ff-only
+ 2. git rev-parse HEAD   → начинается с <sha>, иначе STOP
+ 3. git status --short   → пусто, иначе STOP
+ 4. git ls-remote --heads origin feat/<slug>   → пусто, иначе STOP
+ 5. git checkout -b feat/<slug> main ; git branch --show-current
+Коммитить только в эту ветку; один коммит.
+REPORT: R-LINE per docs/instructions/00-report.md
 # >8 files or >400 lines → large_light: yes in R-REPORT
 ## DoD: если задача приняла архитектурное решение, ADR и HANDOFF обновлены.
 ## NORMAL — ≤50 lines

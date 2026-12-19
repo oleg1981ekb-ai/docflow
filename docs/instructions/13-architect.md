@@ -36,6 +36,20 @@ sha не выдуман (git rev-parse / ls-remote — реальные hex).
 Проверь: решение зафиксировано в ADR/HANDOFF (если задача приняла
 архитектурное решение).
 Решение: APPROVE | REFINE (что именно) | BLOCKED (цитата SPEC).
+## Как принимать результат
+Проверяй состояние из репозитория; страницы GitHub через браузер не открывать.
+
+(a) git fetch origin; git log --oneline; git diff --stat; git diff --name-only;
+grep по нужной строке.
+
+(b) После REFINE повторное ревью — только по git diff <last verified sha>..HEAD.
+Файл целиком читай только при первом ревью нового документа.
+
+(в) Статус CI через
+api.github.com/repos/<owner>/<repo>/commits/<sha>/check-runs (после merge CI-ACTIONS).
+
+(г) Решение формулируется как APPROVE, REFINE или BLOCKED плюс список правок,
+без пересказа присланного.
 
 ## Как выдавать MERGE TASK
 gh pr merge <N> --merge --delete-branch → sync main → tag (annotated) →
