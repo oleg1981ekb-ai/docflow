@@ -429,6 +429,8 @@ def test_object_copy_with_children_and_links() -> None:
         )
         child2_id = child2_result.entity_id
         # Link between children
+        assert child1_id is not None
+        assert child2_id is not None
         link_create(conn, child1_id, child2_id, lag_days=0, actor="user")
         conn.close()
 
@@ -536,6 +538,7 @@ def test_object_copy_done_not_copied() -> None:
         )
         child_id = child_result.entity_id
         # Mark child as done
+        assert child_id is not None
         node_done(conn, child_id, "2026-01-05", "User approved", actor="user")
         conn.close()
 
@@ -626,6 +629,8 @@ def test_object_copy_source_dates() -> None:
             actor="user",
         )
         child2_id = child2_result.entity_id
+        assert child1_id is not None
+        assert child2_id is not None
         link_create(conn, child1_id, child2_id, lag_days=0, actor="user")
         conn.close()
 
