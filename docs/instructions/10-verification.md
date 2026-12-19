@@ -23,8 +23,9 @@ Verify:
   sha256sum docs/SPEC.md | cut -c1-16
   git diff --stat main -- <protected paths>   # empty
   git ls-remote origin main                   # not touched
+  CI выполняет те же проверки NORMAL tier (см. .github/workflows/ci.yml).
 
-R-REPORT: full template (00-report.md). 1 FIX max if Ready=NO.
+R-REPORT: R-LINE-CI per docs/instructions/00-report.md.
 
 ## Tier HEAVY — SPEC conflict possible
 Process:

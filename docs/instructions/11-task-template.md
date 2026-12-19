@@ -3,6 +3,15 @@ owner: architect
 updated: 2026-12-17
 ---
 # TASK template
+
+§0 START:
+ 1. git fetch origin ; git checkout main && git pull --ff-only
+ 2. git rev-parse HEAD   → начинается с <sha>, иначе STOP
+ 3. git status --short   → пусто, иначе STOP
+ 4. git ls-remote --heads origin feat/<slug>   → пусто, иначе STOP
+ 5. git checkout -b feat/<slug> main ; git branch --show-current
+Коммитить только в эту ветку; один коммит.
+
 ## LIGHT (docs-only) — ≤25 lines
 TASK <id>: <short>
 Ветка: feat/<slug>; main HEAD: <sha>; Mode: docs-only (LIGHT).
@@ -11,16 +20,10 @@ CHANGES: <1 line per file>
 STOP: <preconditions, 1 line>
 VERIFY: LIGHT tier (10-verification.md)
 COMMIT: <message>
-§0 START:
- 1. git fetch origin ; git checkout main && git pull --ff-only
- 2. git rev-parse HEAD   → начинается с <sha>, иначе STOP
- 3. git status --short   → пусто, иначе STOP
- 4. git ls-remote --heads origin feat/<slug>   → пусто, иначе STOP
- 5. git checkout -b feat/<slug> main ; git branch --show-current
-Коммитить только в эту ветку; один коммит.
-REPORT: R-LINE per docs/instructions/00-report.md
+REPORT: R-LINE-CI per docs/instructions/00-report.md
 # >8 files or >400 lines → large_light: yes in R-REPORT
 ## DoD: если задача приняла архитектурное решение, ADR и HANDOFF обновлены.
+
 ## NORMAL — ≤50 lines
 TASK <id>: <short>
 Ветка: feat/<slug>; main HEAD: <sha>; Mode: normal.
@@ -36,8 +39,10 @@ CONTEXT (refs only, no quotes):
 §5 VERIFY: NORMAL tier
 §6 COMMIT+PUSH+PR (no merge)
 DON'T: <5 bullets max>
+§0 START (см. выше)
 
-REPORT: per docs/instructions/00-report.md (NORMAL tier)
+REPORT: R-LINE-CI per docs/instructions/00-report.md
+
 ## HEAVY
-TASK <id>: <short> — HEAVY. Pre-discovery first (10-verification.md),
+TASK <id>: <short> — HEAVY. §0 START (см. выше) Pre-discovery first (10-verification.md),
 then NORMAL TASK.
