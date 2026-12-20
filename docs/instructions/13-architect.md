@@ -29,6 +29,7 @@ docs-sync). Ancestor FALSE = STOP, напиши, что расходится.
 ## Как принимать результат
 
 Проверяй состояние из репозитория; страницы GitHub через браузер не открывать.
+Проверь: решение зафиксировано в ADR/HANDOFF, ADR и HANDOFF обновлены в этом же PR
 
 (а) git fetch origin; git log --oneline; git diff --stat; git diff --name-only;
 grep по нужной строке.
@@ -47,8 +48,7 @@ gh pr merge <N> --merge --delete-branch → sync main → tag (annotated) →
 verify POST → R-REPORT MERGE. Tag = release marker → должен указывать
 на main (deref = main). Если tag ≠ main → move tag (git tag -f + push
 --force) после sanity `git diff <old>..<new> -w` (пусто/docstring = ок).
-После merge: HANDOFF State/Done/Next — обновить (или поручить в
-следующем TASK).
+Документы обновляются в PR до merge; после APPROVE файлы не правятся; после merge только сверка main и, при вехе, тег; на границе этапа выполняется короткая docs-sync задача.
 
 ## STOP-условия
 - branch/HEAD/SPEC_sha mismatch HANDOFF (ancestor FALSE)

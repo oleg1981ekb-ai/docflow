@@ -9,9 +9,8 @@ updated: 2026-12-18
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0
+- main: 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t12-cli → d603cf04 (annotated)
-- pytest: 259 passed, 0 skipped
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
@@ -22,6 +21,7 @@ updated: 2026-12-18
 - PR #12 (feat/claude-architect): документы для архитектора Claude
 - REPORT-LEAN: R-LINE, diff-only review, standard task start (docs/instructions/00-report.md, 11-task-template.md, 12-token-economy.md, 13-architect.md)
 - CI-ACTIONS: GitHub Actions workflow + R-LINE-CI default, docs updated (00-report, 10-verification, 11-task-template, 12-token-economy, 13-architect, HANDOFF)
+- DOCS-PROCESS: approved AGENTS.md, document process, PR template
 
 ## Next
 - TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →
@@ -63,7 +63,7 @@ updated: 2026-12-18
 1. git branch --show-current  # main (или feat/* для своей задачи)
 2. git status --short         # clean
 3. git log --oneline -1       # main или его потомок в feature-ветке
-4. pytest -q | tail -3        # 259 passed, 0 skipped
+4. pytest -q | tail -3  # все passed, 0 skipped
 5. sha256sum docs/SPEC.md | cut -c1-16  # 0dcef8aa6c7a9606
 6. git merge-base --is-ancestor $(awk '/^- main:/{print $3}' docs/HANDOFF.md) HEAD
    # TRUE = HEAD равен HANDOFF.main или отстаёт на N merge — OK
