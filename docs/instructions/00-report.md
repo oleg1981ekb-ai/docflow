@@ -16,7 +16,7 @@ updated: 2026-12-19
   строкой) и/или KEY:value чек-лист (см. R-REPORT 4-FIX2).
 
 ## R-LINE-CI (по умолчанию после merge CI-ACTIONs)
-R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | dev: <none или кратко>
+R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | ci: <success|failure|pending> | dev: <none или кратко>
 
 ## R-LINE (только если CI недоступен)
 R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | pytest: <tail -1> | mypy: <tail -1> | ruff: <check>/<format> | dev: <none или кратко>

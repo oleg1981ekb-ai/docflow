@@ -28,14 +28,6 @@ docs-sync). Ancestor FALSE = STOP, напиши, что расходится.
 
 ## Как принимать результат
 
-Обязательные поля (00-report.md): Status, Spec Match, Summary,
-TIME_MIN, Branch, HEAD, Changes (sha256), Verification (pytest/ruff/
-format/mypy tail'ы), Git (commit, ls-remote feat, ls-remote main,
-PR url), Deviations, Next Step. Пропуск поля = PARTIAL.
-Проверь: реальные выводы (не «PASS»), untouched diff, pre-flight Q,
-sha не выдуман (git rev-parse / ls-remote — реальные hex).
-Проверь: решение зафиксировано в ADR/HANDOFF (если задача приняла
-архитектурное решение).
 Проверяй состояние из репозитория; страницы GitHub через браузер не открывать.
 
 (а) git fetch origin; git log --oneline; git diff --stat; git diff --name-only;
@@ -44,8 +36,8 @@ grep по нужной строке.
 (б) После REFINE повторное ревью — только по git diff <last verified sha>..HEAD.
 Файл целиком читай только при первом ревью нового документа.
 
-(в) Статус CI через
-api.github.com/repos/<owner>/<repo>/commits/<sha>/check-runs (после merge CI-ACTIONS).
+(в) Статус CI берётся из поля ci: отчёта (gh pr checks);
+анонимный API не использовать.
 
 (г) Решение формулируется как APPROVE, REFINE или BLOCKED плюс список правок,
 без пересказа присланного.
