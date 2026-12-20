@@ -15,11 +15,11 @@ updated: 2026-12-19
 - Если транспорт обрезает длинные блоки — используй base64 (одной
   строкой) и/или KEY:value чек-лист (см. R-REPORT 4-FIX2).
 
-## R-LINE (по умолчанию, одна строка, пока нет CI)
-R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | pytest: <tail -1> | mypy: <tail -1> | ruff: <check>/<format> | dev: <none или кратко>
+## R-LINE-CI (по умолчанию после merge CI-ACTIONs)
+R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | ci: <success|failure|pending> | dev: <none или кратко>
 
-## R-LINE-CI (после merge CI-ACTIONS)
-R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | dev: <none или кратко>
+## R-LINE (только если CI недоступен)
+R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | pytest: <tail -1> | mypy: <tail -1> | ruff: <check>/<format> | dev: <none или кратко>
 
 ## Правила R-LINE
 - DONE только после коммита, push и PR (если задача их требует).
@@ -33,7 +33,6 @@ R: <DONE|PARTIAL|BLOCKED> | <ветка> | <полный sha HEAD> | PR #<N> | d
 2. FIX-цикл
 3. Архитектор явно запросил.
 
-Старый длинный шаблон остаётся для этих случаев; дубли полей между разделами убрать.
 Многострочный Verification: блок после ключа, каждая строка с отступом 2 пробела.
 
 ## Базовая форма (main TASK)
@@ -73,7 +72,7 @@ Architect Input: <1–3 пункта, если нужно>
 
 R-REPORT <N>-FIX: <purpose> (READ-ONLY, 0 коммитов)
 Status / Section / HEAD
-=== PRE === / === HASHES === / === PYTEST/LINT === / === UNTOUCHED ===
+Verification: PRE/POST/pytest/ruff/mypy/push (данные из CI)
 === <domain-specific run> ===
 Deviations: None
 Ready for merge: YES | NO — <1 строка>

@@ -21,6 +21,7 @@ updated: 2026-12-18
 - TASK 6.5: подготовка передачи архитектору Claude (PR #12, feat/claude-architect)
 - PR #12 (feat/claude-architect): документы для архитектора Claude
 - REPORT-LEAN: R-LINE, diff-only review, standard task start (docs/instructions/00-report.md, 11-task-template.md, 12-token-economy.md, 13-architect.md)
+- CI-ACTIONS: GitHub Actions workflow + R-LINE-CI default, docs updated (00-report, 10-verification, 11-task-template, 12-token-economy, 13-architect, HANDOFF)
 
 ## Next
 - TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →
