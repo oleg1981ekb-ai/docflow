@@ -5,4 +5,4 @@
 - [ ] AGENTS.md, CLAUDE.md, docs/SPEC.md не тронуты (или есть согласие владельца)
 
 ## Описание
-Р-LINE-CI в описании PR (одна строка, по docs/instructions/00-report.md).
+R-LINE-CI в описании PR (одна строка, по docs/instructions/00-report.md).
