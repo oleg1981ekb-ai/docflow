@@ -35,7 +35,7 @@ def _extract_main_sha(text: str) -> str:
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("- main:"):
-            remainder = stripped[len("- main:"):].strip()
+            remainder = stripped[len("- main:") :].strip()
             tokens = remainder.split()
             if tokens:
                 return tokens[0]
@@ -103,8 +103,8 @@ def _build_skills(kilo_skills: pathlib.Path, claude_skills: pathlib.Path) -> lis
         if not claude_dir.exists():
             lines.append(f"- {skill_dir.name}: копии идентичны: нет копии")
             continue
-        kilo_files = sorted(kilo_skills.rglob(f"{skill_dir.name}/*"))
-        claude_files = sorted(claude_skills.rglob(f"{skill_dir.name}/*"))
+        kilo_files = sorted(p for p in kilo_skills.rglob(f"{skill_dir.name}/*") if p.is_file())
+        claude_files = sorted(p for p in claude_skills.rglob(f"{skill_dir.name}/*") if p.is_file())
         # Compare as sets of relative paths + byte content
         kilo_relative = {p.relative_to(kilo_skills) for p in kilo_files}
         claude_relative = {p.relative_to(claude_skills) for p in claude_files}

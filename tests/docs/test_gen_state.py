@@ -199,6 +199,22 @@ class TestMiniRepoParsing:
         state = gen_state.build_state(mini_repo)
         assert "- docflow-delta: копии идентичны: нет" in state
 
+    def test_skill_nested_directory(self, mini_repo: pathlib.Path) -> None:
+        kilo_skill = mini_repo / ".kilo/skills" / "docflow-epsilon"
+        claude_skill = mini_repo / ".claude/skills" / "docflow-epsilon"
+        (kilo_skill / "nested").mkdir(parents=True)
+        (claude_skill / "nested").mkdir(parents=True)
+        (kilo_skill / "nested" / "file.md").write_text("nested\n", encoding="utf-8")
+        (claude_skill / "nested" / "file.md").write_text("nested\n", encoding="utf-8")
+        (kilo_skill / "nested.md").write_text("same\n", encoding="utf-8")
+        (claude_skill / "nested.md").write_text("same\n", encoding="utf-8")
+        state = gen_state.build_state(mini_repo)
+        assert "- docflow-epsilon: копии идентичны: да" in state
+
+        (claude_skill / "nested.md").write_text("different\n", encoding="utf-8")
+        state = gen_state.build_state(mini_repo)
+        assert "- docflow-epsilon: копии идентичны: нет" in state
+
 
 class TestInputErrors:
     def test_missing_main_line(self, repo_with_script: pathlib.Path) -> None:
