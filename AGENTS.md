@@ -34,6 +34,6 @@ ruff check · ruff format --check · python -m mypy · python -m pytest -q -p no
 Последнее сообщение задачи — одна строка R-LINE-CI по docs/instructions/00-report.md. DONE только после коммита, push и PR; sha в строке — нового коммита, не main. Полный отчёт только при STOP, BLOCKED, FIX или по запросу архитектора. «PASS» и «пройдено» без реального вывода запрещены. BLOCKED — со ссылкой на раздел SPEC.
 
 ## Инструкции
-Отчёт 00-report.md · верификация 10-verification.md · шаблон TASK 11-task-template.md · экономия токенов 12-token-economy.md · архитектор 13-architect.md · индекс README.md · скилл handoff .kilo/skills/docflow-handoff/SKILL.md
+Отчёт 00-report.md · верификация 10-verification.md · шаблон TASK 11-task-template.md · экономия токенов 12-token-economy.md · архитектор 13-architect.md · индекс README.md · скилл handoff .kilo/skills/docflow-handoff/SKILL.md · скиллы docflow-start · docflow-merge · docflow-full-report .kilo/skills/
 
 Изменения этого файла только с согласия владельца, отдельным PR.
