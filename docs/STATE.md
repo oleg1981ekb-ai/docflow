@@ -8,7 +8,7 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main (точка сверки): 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0
 - Next:
   - ONBOARDING-REHEARSAL (репетиция онбординга чистым агентом, сверка с DeepWiki) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца
@@ -22,7 +22,7 @@
 | 0005 | CLI Surface (Typer + Questionary) | Accepted | 2026-12-18 |
 | 0006 | Export contract and traffic-light marker | Accepted | 2026-12-18 |
 | 0008 | Рабочий процесс | Accepted | 2026-12-21 |
-- файлов ADR: 0
+- файлов ADR: 7
 
 ## Инструкции (docs/instructions)
 - 00-report.md: updated 2026-12-19

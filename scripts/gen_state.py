@@ -24,13 +24,20 @@ def _read_text(path: pathlib.Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+class StateInputError(Exception):
+    def __init__(self, path: str, message: str) -> None:
+        self.path = path
+        self.message = message
+        super().__init__(f"{path}: {message}")
+
+
 def _extract_main_sha(text: str) -> str:
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("- main:"):
-            parts = stripped.split(None, 2)
+            parts = stripped.split(None, 3)  # split into at most 4 parts
             if len(parts) >= 3:
-                return parts[2]
+                return parts[2].split()[0]  # take first token, strip any comment
             return ""
     return ""
 
@@ -70,7 +77,7 @@ def _build_adr_table_rows(text: str) -> list[str]:
 
 
 def _count_adr_files(adr_dir: pathlib.Path) -> int:
-    return len([p for p in adr_dir.glob("????.md")])
+    return len([p for p in adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")])
 
 
 def _build_instructions(inst_dir: pathlib.Path) -> list[str]:
@@ -95,12 +102,18 @@ def _build_skills(kilo_skills: pathlib.Path, claude_skills: pathlib.Path) -> lis
         if not claude_dir.exists():
             lines.append(f"- {skill_dir.name}: копии идентичны: нет копии")
             continue
-        kilo_files = sorted(skill_dir.iterdir())
-        claude_files = sorted(claude_dir.iterdir())
-        identical = len(kilo_files) == len(claude_files) and all(
-            kf.read_bytes() == cf.read_bytes()
-            for kf, cf in zip(kilo_files, claude_files, strict=True)
-        )
+        kilo_files = sorted(kilo_skills.rglob(f"{skill_dir.name}/*"))
+        claude_files = sorted(claude_skills.rglob(f"{skill_dir.name}/*"))
+        # Compare as sets of relative paths + byte content
+        kilo_relative = {p.relative_to(kilo_skills) for p in kilo_files}
+        claude_relative = {p.relative_to(claude_skills) for p in claude_files}
+        identical = kilo_relative == claude_relative
+        # Also compare bytes of matching files
+        if identical:
+            identical = all(
+                (kilo_skills / k).read_bytes() == (claude_skills / k).read_bytes()
+                for k in kilo_relative
+            )
         status = "да" if identical else "нет"
         lines.append(f"- {skill_dir.name}: копии идентичны: {status}")
     return lines
@@ -147,6 +160,10 @@ def build_state(root: pathlib.Path) -> str:
     handoff_text = _read_text(handoff_path)
     lines.append("## HANDOFF")
     main_sha = _extract_main_sha(handoff_text)
+    if not any(line.strip().startswith("- main:") for line in handoff_text.splitlines()):
+        raise StateInputError(str(handoff_path), "нет строки '- main:'")
+    if not main_sha:
+        raise StateInputError(str(handoff_path), "после '- main:' нет токена")
     lines.append(f"- main (точка сверки): {main_sha}")
     next_items = _extract_next_items(handoff_text)
     lines.append("- Next:")
@@ -158,7 +175,10 @@ def build_state(root: pathlib.Path) -> str:
     adr_text = _read_text(adr_readme_path)
     lines.append("## ADR")
     lines.append("| № | Название | Статус | Дата |")
-    for row in _build_adr_table_rows(adr_text):
+    adr_rows = _build_adr_table_rows(adr_text)
+    if not adr_rows:
+        raise StateInputError(str(adr_readme_path), "таблица ADR не найдена или без строк данных")
+    for row in adr_rows:
         lines.append(row)
     adr_dir = root / "docs/adr"
     lines.append(f"- файлов ADR: {_count_adr_files(adr_dir)}")
@@ -180,7 +200,10 @@ def build_state(root: pathlib.Path) -> str:
     lines.append("## Проверки CI")
     ci_yml_path = root / ".github/workflows/ci.yml"
     ci_text = _read_text(ci_yml_path)
-    for line in _build_ci(ci_text):
+    ci_lines = _build_ci(ci_text)
+    if not ci_lines:
+        raise StateInputError(str(ci_yml_path), "нет ни одной команды run:")
+    for line in ci_lines:
         lines.append(line)
     lines.append("")
 
@@ -188,6 +211,10 @@ def build_state(root: pathlib.Path) -> str:
     agents_path = root / "AGENTS.md"
     agents_text = _read_text(agents_path)
     protected = _build_protected(agents_text)
+    if not protected:
+        raise StateInputError(
+            str(agents_path), "нет строки 'Без согласия владельца не менять:' или после неё пусто"
+        )
     lines.append(f"- {protected}")
 
     return "\n".join(lines) + "\n"
@@ -214,6 +241,9 @@ def main() -> int:
     except FileNotFoundError as exc:
         fname = exc.filename if exc.filename else str(exc)
         print(f"Входной файл не найден: {fname}", file=sys.stderr)
+        return 2
+    except StateInputError as exc:
+        print(f"Не разобран входной файл: {exc.path}: {exc.message}", file=sys.stderr)
         return 2
     except OSError as exc:
         print(f"Ошибка чтения входного файла: {exc}", file=sys.stderr)
