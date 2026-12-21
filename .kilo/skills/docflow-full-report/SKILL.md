@@ -1,24 +1,30 @@
 ---
 name: docflow-full-report
-description: Mandatory for STOP, BLOCKED, FIX or architect request. Produces full structured report of state, mismatch evidence, and required actions for architect review.
+description: Use when a docflow task ends in STOP, BLOCKED or FIX, or when the architect asks for a full report. Builds the full KEY:value report, posts it as a PR comment and returns one R-LINE-CI line in chat.
 ---
 # docflow-full-report
 
-Вход: статус (STOP / BLOCKED / FIX), ветка feat/<slug>, причина остановки, 증거.
+Формат полного отчёта — раздел «Полный отчёт» и «Базовая форма» в
+docs/instructions/00-report.md. Здесь только правила доставки.
 
-## Полный отчёт
-1. git branch --show-current — текущая ветка
-2. git status --short — состояние рабочего дерева
-3. git log --oneline -5 — последние коммиты
-4. git rev-parse HEAD — текущий HEAD sha
-5. sha256sum docs/SPEC.md | cut -c1-16 — SHA SPEC
-6. Описание остановки: шаг §0, ожидаемое vs полученное значение
-7. Кодекс: коммит не делать до разрешения архитектора
+## Когда
+1. STOP или BLOCKED.
+2. FIX-цикл (read-only верификация, без коммитов).
+3. Архитектор явно запросил.
+В остальных случаях полный отчёт не писать, только R-LINE-CI.
 
-## STOP / BLOCKED / FIX
-- Сообщить архитектору полным отчётом (этот скилл)
-- Не исправлять состояние в рабочем дереве без запроса архитектора
-- Оставить рабочее дерево без изменений (half-done changes запрещены)
+## Содержание
+- KEY:value по 00-report.md; в Verification только реальный вывод команд.
+- «PASS», «пройдено», «успешно» запрещены.
+- BLOCKED: цитата из docs/SPEC.md с номером раздела.
+- STOP: какое условие сработало, фактические значения и ожидаемые.
+- Многострочные значения — с отступом 2 пробела; без блоков кода и без ===.
 
-## Конец задачи
-Последнее сообщение — одна строка R-LINE-CI (docs/instructions/00-report.md).
+## Доставка
+1. Сохранить отчёт во временный файл вне репозитория (например /tmp/report.md).
+2. gh pr comment <N> --body-file /tmp/report.md
+3. В чат — одна строка R-LINE-CI, в поле dev: "full report in PR #<N> comment" и причина (STOP / BLOCKED / FIX).
+4. Если PR ещё нет (STOP на старте): полный отчёт в чат одним KEY:value блоком, затем строка R-LINE-CI с dev: "no PR, report in chat".
+
+## Запрещено
+- Менять файлы репозитория ради отчёта; коммитить отчёт.

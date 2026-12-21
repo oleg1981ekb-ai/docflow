@@ -1,25 +1,29 @@
 ---
 name: docflow-merge
-description: Mandatory before merge operations. Verifies expected head sha and merge conditions, stops on mismatch to prevent integration errors.
+description: Use only in a MERGE task that states the PR number and the expected head sha. Verifies head sha and CI, merges the PR, checks main afterwards. Without an expected head sha the task is invalid.
 ---
 # docflow-merge
 
-Вход: из задания берутся <slug> (ветка feat/<slug>) и <sha> (ожидаемый HEAD sha main до merge).
+Вход: из задания берутся <N> (номер PR) и <head> (ожидаемый полный head sha PR).
+Нет <head> в задании → STOP, merge не выполнять.
 
-## §0 MERGE
-1. git fetch origin ; git checkout main && git pull --ff-only
-2. git rev-parse HEAD   → начинается с <sha>, иначе STOP
-3. git status --short   → наличие незакоммиченных изменений → STOP
-4. git ls-remote --heads origin feat/<slug>   → 존재 안 함, иначе STOP
-5. git merge-base --is-ancestor feat/<slug> main && echo "merge OK"
+## Шаги
+1. gh pr view <N> --json state,headRefOid,mergeable,baseRefName
+   - state = OPEN, baseRefName = main, mergeable = MERGEABLE, иначе STOP
+   - headRefOid равен <head> полностью, иначе STOP (в PR пришёл другой коммит)
+2. gh pr checks <N>   → проверка ci = pass, иначе STOP (pending — ждать, fail — STOP)
+3. gh pr merge <N> --merge --delete-branch --match-head-commit <head>
+4. git fetch origin ; git checkout main && git pull --ff-only
+5. git rev-parse HEAD   → sha merge-коммита; git status --short → пусто
+6. python -m pytest -q -p no:cacheprovider | tail -1 ; ruff check | tail -1 ;
+   ruff format --check | tail -1 ; python -m mypy | tail -1
+7. Тег, только если задание его требует: git tag -a <tag> -m "<tag>" ;
+   git push origin <tag> ; тег должен указывать на main (deref = main).
 
-## После MERGE
-- Коммит только в эту ветку; по умолчанию один коммит.
-- Менять только файлы из раздела Allowed задания; нужный путь → STOP.
-- Состояние и законы: AGENTS.md → docs/HANDOFF.md → разделы SPEC из задания.
+## Запрещено
+- Файлы не править, коммитов не делать, --force не использовать.
+- Merge без <head> или при расхождении sha.
 
-## STOP
-Любое несовпадение в шагах 2–4: не исправлять, не продолжать. Сообщить архитектору полным отчётом (скилл docflow-full-report).
-
-## Конец задачи
-Последнее сообщение — одна строка R-LINE-CI (docs/instructions/00-report.md).
+## Отчёт
+Одна строка R-LINE-CI: ветка = main, sha = merge-коммит, PR #<N>, ci = итог
+проверки на main после merge. Полный отчёт — только по docflow-full-report.

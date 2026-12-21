@@ -25,7 +25,6 @@ updated: 2026-12-18
 - SKILLS-PACK: скиллы docflow-start, docflow-merge, docflow-full-report (.kilo и .claude), фикс «R» в PR-шаблоне
 
 ## Next
-
 - TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →
   v1.0.0 после 6.1
 
