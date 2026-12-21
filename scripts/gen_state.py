@@ -35,9 +35,10 @@ def _extract_main_sha(text: str) -> str:
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("- main:"):
-            parts = stripped.split(None, 3)  # split into at most 4 parts
-            if len(parts) >= 3:
-                return parts[2].split()[0]  # take first token, strip any comment
+            remainder = stripped[len("- main:"):].strip()
+            tokens = remainder.split()
+            if tokens:
+                return tokens[0]
             return ""
     return ""
 

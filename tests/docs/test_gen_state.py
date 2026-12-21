@@ -48,10 +48,10 @@ def _make_mini_repo(root: pathlib.Path) -> pathlib.Path:
         "\n## Правила\n",
         encoding="utf-8",
     )
-    (root / "docs/adr/0001.md").write_text(
+    (root / "docs/adr/0001-test-one.md").write_text(
         "---\nstatus: Accepted\n---\n# ADR-1\n", encoding="utf-8"
     )
-    (root / "docs/adr/0002.md").write_text(
+    (root / "docs/adr/0002-test-two.md").write_text(
         "---\nstatus: Accepted\n---\n# ADR-2\n", encoding="utf-8"
     )
     (root / "docs/instructions").mkdir()
@@ -112,6 +112,16 @@ def _run_script(root: pathlib.Path, *args: str) -> int:
     return proc.returncode
 
 
+def _run_script_output(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
+    script = root / "scripts" / "gen_state.py"
+    return subprocess.run(
+        [sys.executable, str(script), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
 class TestStateFresh:
     def test_state_is_fresh(self) -> None:
         expected = gen_state.build_state(REPO_ROOT)
@@ -149,6 +159,16 @@ class TestMiniRepoParsing:
         state = gen_state.build_state(mini_repo)
         assert "- main (точка сверки): abc123" in state
 
+    def test_main_sha_with_comment(self, mini_repo: pathlib.Path) -> None:
+        handoff = mini_repo / "docs" / "HANDOFF.md"
+        handoff.write_text(
+            "# HANDOFF\n\n## State\n- main: abc123 любой комментарий после sha\n",
+            encoding="utf-8",
+        )
+        state = gen_state.build_state(mini_repo)
+        assert "- main (точка сверки): abc123" in state
+        assert "любой комментарий" not in state
+
     def test_next_items_parsing(self, mini_repo: pathlib.Path) -> None:
         state = gen_state.build_state(mini_repo)
         assert "  - item one" in state
@@ -167,6 +187,67 @@ class TestMiniRepoParsing:
     def test_missing_input_exit_code_2(self, repo_with_script: pathlib.Path) -> None:
         (repo_with_script / "docs/SPEC.md").unlink()
         assert _run_script(repo_with_script) == 2
+
+    def test_skill_copies_different_files(self, mini_repo: pathlib.Path) -> None:
+        kilo_skill = mini_repo / ".kilo/skills" / "docflow-delta"
+        claude_skill = mini_repo / ".claude/skills" / "docflow-delta"
+        kilo_skill.mkdir(parents=True)
+        claude_skill.mkdir(parents=True)
+        (kilo_skill / "a.md").write_text("a\n", encoding="utf-8")
+        (kilo_skill / "b.md").write_text("b\n", encoding="utf-8")
+        (claude_skill / "a.md").write_text("a\n", encoding="utf-8")
+        state = gen_state.build_state(mini_repo)
+        assert "- docflow-delta: копии идентичны: нет" in state
+
+
+class TestInputErrors:
+    def test_missing_main_line(self, repo_with_script: pathlib.Path) -> None:
+        handoff = repo_with_script / "docs" / "HANDOFF.md"
+        handoff.write_text("# HANDOFF\n\n## Next\n- item one\n", encoding="utf-8")
+        proc = _run_script_output(repo_with_script)
+        assert proc.returncode == 2
+        assert "Не разобран входной файл:" in proc.stderr
+        assert str(handoff) in proc.stderr
+
+    def test_main_no_token(self, repo_with_script: pathlib.Path) -> None:
+        handoff = repo_with_script / "docs" / "HANDOFF.md"
+        handoff.write_text(
+            "# HANDOFF\n\n## State\n- main: \n\n## Next\n- item one\n", encoding="utf-8"
+        )
+        proc = _run_script_output(repo_with_script)
+        assert proc.returncode == 2
+        assert "Не разобран входной файл:" in proc.stderr
+        assert str(handoff) in proc.stderr
+
+    def test_adr_table_missing(self, repo_with_script: pathlib.Path) -> None:
+        readme = repo_with_script / "docs" / "adr" / "README.md"
+        readme.write_text(
+            "# ADR Registry\n\n| № | Title | Status | Date |\n|---|---|---|---|\n\n## Правила\n",
+            encoding="utf-8",
+        )
+        proc = _run_script_output(repo_with_script)
+        assert proc.returncode == 2
+        assert "Не разобран входной файл:" in proc.stderr
+        assert str(readme) in proc.stderr
+
+    def test_protected_missing(self, repo_with_script: pathlib.Path) -> None:
+        agents = repo_with_script / "AGENTS.md"
+        agents.write_text("# AGENTS\n\nпрочие настройки\n", encoding="utf-8")
+        proc = _run_script_output(repo_with_script)
+        assert proc.returncode == 2
+        assert "Не разобран входной файл:" in proc.stderr
+        assert str(agents) in proc.stderr
+
+    def test_no_ci_run(self, repo_with_script: pathlib.Path) -> None:
+        ci_yml = repo_with_script / ".github" / "workflows" / "ci.yml"
+        ci_yml.write_text(
+            "name: CI\njobs:\n  ci:\n    steps:\n      - name: build\n",
+            encoding="utf-8",
+        )
+        proc = _run_script_output(repo_with_script)
+        assert proc.returncode == 2
+        assert "Не разобран входной файл:" in proc.stderr
+        assert str(ci_yml) in proc.stderr
 
 
 class TestCheckMode:
@@ -195,3 +276,11 @@ class TestStdlibOnly:
             elif isinstance(node, ast.ImportFrom) and node.module is not None:
                 root_module = node.module.split(".")[0]
                 assert root_module in sys.stdlib_module_names
+
+
+class TestRealRepo:
+    def test_real_repo_adr_count(self) -> None:
+        state = gen_state.build_state(REPO_ROOT)
+        adr_dir = REPO_ROOT / "docs" / "adr"
+        expected = len(list(adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")))
+        assert f"- файлов ADR: {expected}" in state
