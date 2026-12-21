@@ -28,7 +28,7 @@ Ancestor TRUE = HANDOFF stale by N merges — OK (обновится в след
 docs-sync). Ancestor FALSE = STOP, напиши, что расходится.
 
 ## Как выдавать TASK
-Порядок чтения для нового архитектора: CLAUDE.md → AGENTS.md → HANDOFF → ADR по теме.
+Порядок чтения для нового архитектора: 13-architect.md → AGENTS.md → HANDOFF → 00-report.md → ADR-0008 → 14-process.md → ADR по теме.
 По docs/instructions/11-task-template.md (LIGHT/NORMAL/HEAVY).
 - refs на docs/SPEC.md § и docs/adr/ — НЕ цитаты (12-token-economy.md).
 - PRE-FLIGHT (10 Q для NORMAL; 0 для LIGHT; pre-discovery для HEAVY).
