@@ -22,6 +22,7 @@ updated: 2026-12-18
 - REPORT-LEAN: R-LINE, diff-only review, standard task start (docs/instructions/00-report.md, 11-task-template.md, 12-token-economy.md, 13-architect.md)
 - CI-ACTIONS: GitHub Actions workflow + R-LINE-CI default, docs updated (00-report, 10-verification, 11-task-template, 12-token-economy, 13-architect, HANDOFF)
 - DOCS-PROCESS: approved AGENTS.md, document process, PR template
+- SKILLS-PACK: скиллы docflow-start, docflow-merge, docflow-full-report (.kilo и .claude), фикс «R» в PR-шаблоне
 
 ## Next
 - TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →

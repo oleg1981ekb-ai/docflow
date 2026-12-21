@@ -14,6 +14,9 @@ updated: 2026-12-17
 | 11-task-template.md | при выдаче TASK | архитектор |
 | 12-token-economy.md | при экономии контекста | архитектор |
 | .kilo/skills/docflow-handoff/ | при старте/resume | архитектор |
+| .kilo/skills/docflow-start/ | при старте любого TASK (§0 START) | архитектор |
+| .kilo/skills/docflow-merge/ | в задании MERGE, только с ожидаемым head sha | архитектор |
+| .kilo/skills/docflow-full-report/ | при STOP, BLOCKED, FIX или запросе архитектора | архитектор |
 | 13-architect.md | для архитектора (Claude) | архитектор |
 
 Добавление новой инструкции:
