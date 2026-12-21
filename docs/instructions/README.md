@@ -17,7 +17,9 @@ updated: 2026-12-17
 | .kilo/skills/docflow-start/ | при старте любого TASK (§0 START) | архитектор |
 | .kilo/skills/docflow-merge/ | в задании MERGE, только с ожидаемым head sha | архитектор |
 | .kilo/skills/docflow-full-report/ | при STOP, BLOCKED, FIX или запросе архитектора | архитектор |
-| 13-architect.md | для архитектора (Claude) | архитектор |
+| 13-architect.md | для архитектора (стартовый промпт) | архитектор |
+| 14-process.md | глоссарий и цикл задачи | архитектор |
+| 15-repo-settings.md | настройки GitHub (защита main, проверка ci) | архитектор |
 
 Добавление новой инструкции:
 1. Файл `NN-topic.md` в этой папке, с frontmatter (owner, updated).

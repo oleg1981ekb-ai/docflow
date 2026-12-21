@@ -8,6 +8,7 @@
 | 0004 | Versioned JSON pack import/export | Accepted | 2026-12-17 |
 | 0005 | CLI Surface (Typer + Questionary) | Accepted | 2026-12-18 |
 | 0006 | Export contract and traffic-light marker | Accepted | 2026-12-18 |
+| 0008 | Рабочий процесс | Accepted | 2026-12-21 |
 
 ## Правила реестра
 
@@ -15,3 +16,4 @@
 - Статусы: `Proposed` → `Accepted` / `Rejected` / `Superseded`.
 - Новый ADR: создайте файл `NNNN-slug.md` с frontmatter (`owner: architect`, `updated: YYYY-MM-DD`, `status: Proposed`).
 - После согласования обновите `status: Accepted` и добавьте строку в таблицу выше.
+- Номер 0007 зарезервирован за TASK 6 (маркер светофора); ADR-0008 принят раньше.

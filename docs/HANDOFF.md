@@ -1,9 +1,6 @@
 ---
 owner: architect
-updated: 2026-12-17
----
-owner: architect
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 # HANDOFF — docflow
 
@@ -24,10 +21,13 @@ updated: 2026-12-18
 - DOCS-PROCESS: approved AGENTS.md, document process, PR template
 - SKILLS-PACK: скиллы docflow-start, docflow-merge, docflow-full-report (.kilo и .claude), фикс «R» в PR-шаблоне
 - AGENTS-SKILLS-LINE: ссылка на скиллы docflow-start, docflow-merge, docflow-full-report в AGENTS.md (§Инструкции)
+- ARCHITECT-ONBOARDING: ADR-0008, 14-process.md, 15-repo-settings.md, стартовый промпт в 13-architect.md, очередь и frontmatter HANDOFF
 
 ## Next
-- TASK 6 (библиотека XLSX, без CLI) → TASK 6.1 (export по §9, init --template) →
-  v1.0.0 после 6.1
+
+- Указатель CLAUDE.md на 13-architect.md и ссылки на 14, 15 в AGENTS.md: отдельным PR, согласие владельца получено
+- ONBOARDING-PACK (STATE.md, репетиция онбординга) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца
 
 ## Allowed for TASK 5 (заменяется задачей TASK 6)
 - src/docflow/cli/
