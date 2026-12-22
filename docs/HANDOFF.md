@@ -24,6 +24,7 @@ updated: 2026-12-22
 - ARCHITECT-ONBOARDING: ADR-0008, 14-process.md, 15-repo-settings.md, стартовый промпт в 13-architect.md, очередь и frontmatter HANDOFF
 - CLAUDE-AGENTS-POINTERS: CLAUDE.md стал указателем на 13-architect.md; ссылки на 14-process.md и 15-repo-settings.md в AGENTS.md; порядок чтения в 13-architect.md
 - ONBOARDING-PACK: scripts/gen_state.py, docs/STATE.md (генерируется), тест свежести, раздел про STATE в 14-process.md
+- AGENTS-PROCESS-LINE: в AGENTS.md усилены правила merge/тегов (только по заданию MERGE с head sha) и формата отчёта (только строка R-LINE-CI)
 - ONBOARDING-PACK MERGE: PR #23 влит (head cb57778, ci success), tag t14-onboarding-pack → main (916a7477); тестов 283
 - STATUS-SYNC: фактические настройки main получены через gh api, внесены в 15-repo-settings.md
 - DOCS-SYNC-1: HANDOFF State, правило смены чата (ADR-0008 D13, 14-process.md, 11-task-template.md), 15-repo-settings.md
