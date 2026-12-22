@@ -8,7 +8,7 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0
+- main (точка сверки): 916a7477f91428395fc1333d1f1b6a807e0d603c
 - Next:
   - ONBOARDING-REHEARSAL (репетиция онбординга чистым агентом, сверка с DeepWiki) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца

@@ -6,7 +6,7 @@ updated: 2026-12-22
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: 916a7477f91428395fc1333d1f1b6a807e0d603c последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
