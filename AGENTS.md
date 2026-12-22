@@ -31,7 +31,7 @@ ruff check · ruff format --check · python -m mypy · python -m pytest -q -p no
 - Команды чтения поддерживают флаг --json.
 
 ## Отчёт
-Последнее сообщение задачи — только одна строка R-LINE-CI по docs/instructions/00-report.md, без блока кода, сводков и пояснений. DONE только после коммита, push и PR; sha в строке — нового коммита, не main. Полный отчёт только при STOP, BLOCKED, FIX или по запросу архитектора. «PASS» и «пройдено» без реального вывода запрещены. BLOCKED — со ссылкой на раздел SPEC.
+Последнее сообщение задачи — только одна строка R-LINE-CI по docs/instructions/00-report.md, без блока кода, сводок и пояснений. DONE только после коммита, push и PR; sha в строке — нового коммита, не main. Полный отчёт только при STOP, BLOCKED, FIX или по запросу архитектора. «PASS» и «пройдено» без реального вывода запрещены. BLOCKED — со ссылкой на раздел SPEC.
 
 ## Инструкции
 Отчёт 00-report.md · верификация 10-verification.md · шаблон TASK 11-task-template.md · экономия токенов 12-token-economy.md · архитектор 13-architect.md · процесс 14-process.md · настройки репозитория 15-repo-settings.md · индекс README.md · скилл handoff .kilo/skills/docflow-handoff/SKILL.md · скиллы docflow-start · docflow-merge · docflow-full-report .kilo/skills/
