@@ -23,9 +23,10 @@ updated: 2026-12-21
 - AGENTS-SKILLS-LINE: ссылка на скиллы docflow-start, docflow-merge, docflow-full-report в AGENTS.md (§Инструкции)
 - ARCHITECT-ONBOARDING: ADR-0008, 14-process.md, 15-repo-settings.md, стартовый промпт в 13-architect.md, очередь и frontmatter HANDOFF
 - CLAUDE-AGENTS-POINTERS: CLAUDE.md стал указателем на 13-architect.md; ссылки на 14-process.md и 15-repo-settings.md в AGENTS.md; порядок чтения в 13-architect.md
+- ONBOARDING-PACK: scripts/gen_state.py, docs/STATE.md (генерируется), тест свежести, раздел про STATE в 14-process.md
 
 ## Next
-- ONBOARDING-PACK (STATE.md, репетиция онбординга) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- ONBOARDING-REHEARSAL (репетиция онбординга чистым агентом, сверка с DeepWiki) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
 - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца
 
 ## Allowed for TASK 5 (заменяется задачей TASK 6)
