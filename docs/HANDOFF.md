@@ -28,22 +28,18 @@ updated: 2026-12-22
 - ONBOARDING-PACK MERGE: PR #23 влит (head cb57778, ci success), tag t14-onboarding-pack → main (916a7477); тестов 283
 - STATUS-SYNC: фактические настройки main получены через gh api, внесены в 15-repo-settings.md
 - DOCS-SYNC-1: HANDOFF State, правило смены чата (ADR-0008 D13, 14-process.md, 11-task-template.md), 15-repo-settings.md
+- ONBOARDING-REHEARSAL: пройдена 2026-12-22 (Claude Code в чистом клоне и новый чат Kilo); 5 пробелов исправлены в REHEARSAL-FIXES (16-rehearsal.md); сверка DeepWiki отложена
 
 ## Next
-- ONBOARDING-REHEARSAL (репетиция онбординга чистым агентом, сверка с DeepWiki) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
-- Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца
+- TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца; сверка с DeepWiki после подтверждения индексации владельца
 
-## Allowed for TASK 5 (заменяется задачей TASK 6)
-- src/docflow/cli/
-- tests/cli/
-- docs/adr/0005-cli.md
+## Allowed
+- Только пути из раздела Allowed текущего TASK; постоянного списка в HANDOFF нет.
 
 ## Forbidden
-- src/docflow/core/, src/docflow/db/, src/docflow/operations/,
-  src/docflow/import_export/, src/docflow/domain/
-- docs/SPEC.md, AGENTS.md, README.md, pyproject.toml, .gitignore
-  (правки только через архитектора)
-- merge в main без approve (PR → ждём approve)
+- Без согласия владельца, отдельным PR: docs/SPEC.md, AGENTS.md, CLAUDE.md, README.md, pyproject.toml, .gitignore
+- merge и теги только по заданию MERGE с ожидаемым head sha
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.
