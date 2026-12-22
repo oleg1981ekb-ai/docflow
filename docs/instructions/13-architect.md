@@ -1,6 +1,6 @@
 ---
 owner: architect
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # 13-architect — роль архитектора
 
@@ -25,14 +25,14 @@ stop_conditions, ancestor_check:
   HANDOFF_MAIN=$(awk '/^- main:/{print $3}' docs/HANDOFF.md)
   git merge-base --is-ancestor "$HANDOFF_MAIN" HEAD
 Ancestor TRUE = HANDOFF stale by N merges — OK (обновится в следующем
-docs-sync). Ancestor FALSE = STOP, напиши, что расходится.
+docs-sync). Ancestor FALSE = STOP, напиши, что расходится. В поле ancestor_check пиши TRUE или FALSE и при TRUE число отстающих merge (git rev-list --merges --count "$HANDOFF_MAIN"..HEAD).
 
 ## Как выдавать TASK
 Порядок чтения для нового архитектора: 13-architect.md → AGENTS.md → HANDOFF → STATE.md → 00-report.md → ADR-0008 → 14-process.md → ADR по теме.
 По docs/instructions/11-task-template.md (LIGHT/NORMAL/HEAVY).
 - refs на docs/SPEC.md § и docs/adr/ — НЕ цитаты (12-token-economy.md).
 - PRE-FLIGHT (10 Q для NORMAL; 0 для LIGHT; pre-discovery для HEAVY).
-- Allowed / Forbidden paths (из HANDOFF).
+- Allowed / Forbidden paths (явно в каждом задании; в HANDOFF только общие запреты).
 - Tests ≥N, verify tier (10-verification.md), commit+push+PR, DON'T,
   REPORT: per docs/instructions/00-report.md.
 
@@ -56,8 +56,7 @@ grep по нужной строке.
 ## Как выдавать MERGE TASK
 gh pr merge <N> --merge --delete-branch → sync main → tag (annotated) →
 verify POST → R-REPORT MERGE. Tag = release marker → должен указывать
-на main (deref = main). Если tag ≠ main → move tag (git tag -f + push
---force) после sanity `git diff <old>..<new> -w` (пусто/docstring = ок).
+на main (deref = main). Если tag ≠ main → тег не переносится и --force не используется (AGENTS.md): выдай отдельное задание на новый аннотированный тег на main.
 Документы обновляются в PR до merge; после APPROVE файлы не правятся; после merge только сверка main и, при вехе, тег; на границе этапа выполняется короткая docs-sync задача.
 
 ## Карта кода (необязательно)
@@ -72,6 +71,6 @@ verify POST → R-REPORT MERGE. Tag = release marker → должен указы
 ## Чего НЕ делать
 - Не писать код (это исполнитель).
 - Не мерджить без APPROVE.
-- Не трогать SoT (SPEC, AGENTS, README, pyproject, .gitignore).
+- Не трогать SoT без согласия владельца (SPEC, AGENTS, CLAUDE, README, pyproject, .gitignore).
 - Не доверять «PASS» — только реальный вывод.
 - Не сочинять sha — копировать из git rev-parse / ls-remote.

@@ -10,8 +10,8 @@
 ## HANDOFF
 - main (точка сверки): 916a7477f91428395fc1333d1f1b6a807e0d603c
 - Next:
-  - ONBOARDING-REHEARSAL (репетиция онбординга чистым агентом, сверка с DeepWiki) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
-  - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца
+  - TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца; сверка с DeepWiki после подтверждения индексации владельца
 
 ## ADR
 | № | Название | Статус | Дата |
@@ -29,9 +29,10 @@
 - 10-verification.md: updated 2026-12-17
 - 11-task-template.md: updated 2026-12-22
 - 12-token-economy.md: updated 2026-12-17
-- 13-architect.md: updated 2026-12-21
+- 13-architect.md: updated 2026-12-22
 - 14-process.md: updated 2026-12-22
 - 15-repo-settings.md: updated 2026-12-22
+- 16-rehearsal.md: updated 2026-12-22
 - README.md: updated 2026-12-17
 
 ## Скиллы (.kilo/skills и .claude/skills)

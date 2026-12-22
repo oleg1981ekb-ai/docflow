@@ -20,7 +20,7 @@ updated: 2026-12-22
 - **STOP**: остановка при любом несовпадении. Ничего не «чинить» молча, отправить полный отчёт.
 - **HANDOFF**: docs/HANDOFF.md, состояние проекта и очередь работ.
 - **ARCHITECT-ACK**: первый ответ архитектора до любых действий: repo, branch, HEAD, pytest_tail, SPEC_sha, next_task, stop_conditions, ancestor_check. У исполнителя аналог HANDOFF-ACK (скилл docflow-handoff).
-- **ancestor-check**: git merge-base --is-ancestor <HANDOFF.main> HEAD. TRUE: HANDOFF отстаёт на N merge, это нормально. FALSE: STOP.
+- **ancestor-check**: git merge-base --is-ancestor <HANDOFF.main> HEAD. В ACK писать TRUE или FALSE. TRUE: HANDOFF отстаёт, указать на сколько merge (git rev-list --merges --count <HANDOFF.main>..HEAD); это нормально. FALSE: STOP.
 - **R-LINE-CI**: одна строка отчёта: R: <DONE|PARTIAL|BLOCKED> | ветка | полный sha | PR #N | ci: <success|failure|pending> | dev: <none или кратко>. В dev идёт любое расхождение с заданием; none только если расхождений нет.
 - **Полный отчёт**: KEY:value при STOP, BLOCKED, FIX или по запросу. Доставка: комментарий к PR и строка R-LINE-CI в чат (скилл docflow-full-report).
 - **APPROVE / REFINE / BLOCKED**: решение архитектора. REFINE: правки тем же PR одним дополнительным коммитом; повторное ревью по git diff <последний проверенный sha>..HEAD.
