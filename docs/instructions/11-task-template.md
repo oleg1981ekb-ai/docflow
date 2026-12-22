@@ -1,8 +1,9 @@
 ---
 owner: architect
-updated: 2026-12-17
+updated: 2026-12-22
 ---
 # TASK template
+CHAT: новый чат для каждого задания (ADR-0008 D13).
 
 §0 START:
  1. git fetch origin ; git checkout main && git pull --ff-only
