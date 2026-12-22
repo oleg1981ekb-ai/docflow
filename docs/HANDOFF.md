@@ -1,13 +1,13 @@
 ---
 owner: architect
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # HANDOFF — docflow
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 7a9189aef7ec1ef7405af2e54cfb0c0b9f525da0 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
-- Tag: t12-cli → d603cf04 (annotated)
+- main: 916a7477f91428395fc1333d1f1b6a807e0d603c последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
@@ -24,6 +24,9 @@ updated: 2026-12-21
 - ARCHITECT-ONBOARDING: ADR-0008, 14-process.md, 15-repo-settings.md, стартовый промпт в 13-architect.md, очередь и frontmatter HANDOFF
 - CLAUDE-AGENTS-POINTERS: CLAUDE.md стал указателем на 13-architect.md; ссылки на 14-process.md и 15-repo-settings.md в AGENTS.md; порядок чтения в 13-architect.md
 - ONBOARDING-PACK: scripts/gen_state.py, docs/STATE.md (генерируется), тест свежести, раздел про STATE в 14-process.md
+- ONBOARDING-PACK MERGE: PR #23 влит (head cb57778, ci success), tag t14-onboarding-pack → main (916a7477); тестов 283
+- STATUS-SYNC: фактические настройки main получены через gh api, внесены в 15-repo-settings.md
+- DOCS-SYNC-1: HANDOFF State, правило смены чата (ADR-0008 D13, 14-process.md, 11-task-template.md), 15-repo-settings.md
 
 ## Next
 - ONBOARDING-REHEARSAL (репетиция онбординга чистым агентом, сверка с DeepWiki) → TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
@@ -57,9 +60,12 @@ updated: 2026-12-21
   оставлять half-done changes в рабочем дереве
 - ruff format вне ревью — требует approve в PR; commit d603cf0 (style) сделан вне
   ревью без merge-gate; не повторять без approve (Known deviation, TASK 6)
-- mypy baseline = 5 ошибок в tests/cli/test_functional.py (закрывает chore-задача)
+- mypy: 0 ошибок (chore закрыт в PR #16; проверено 2026-12-22 в .venv исполнителя и в CI); прежние «8 ошибок» в окружении исполнителя не воспроизводятся, причина не установлена
 - export сейчас = группа с export-json, ID вместо номера
 - системный промпт Kilo ограничивает ответ четырьмя строками, поэтому форма отчёта — одна строка
+- окружение исполнителя: python вне PATH, использовать .venv/bin/python (3.15.2, mypy 2.4.1, ruff 0.17.4, pytest 9.2.0); версию Python в CI смотреть в .github/workflows/ci.yml
+- merge и теги только отдельным заданием MERGE с ожидаемым head sha (ADR-0008 D6); PR #23 влит с аккаунта владельца на зелёном head cb57778, тег поставлен минутой позже вне процесса; проверено задним числом
+- отчёт исполнителя: последнее сообщение только одна строка R-LINE-CI, без сводок и блоков кода
 
 ## Verify before work
 1. git branch --show-current  # main (или feat/* для своей задачи)
