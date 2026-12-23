@@ -212,13 +212,23 @@ def _gather_all_command_names(app: Typer) -> set[str]:
     return names
 
 
-READ_COMMANDS: set[str] = {"show", "find", "due", "history"}
+# имена в формате <группа>.<имя функции-обработчика> (не имя команды в CLI,
+# где подчёркивание заменено дефисом); команда чтения = выводит данные
+# и ничего не меняет в базе
+READ_COMMANDS: set[str] = {
+    "show",
+    "find",
+    "due",
+    "history",
+    "object.list_objects",
+    "object.show",
+    "link.list",
+    "field.list",
+}
 WRITE_COMMANDS: set[str] = {
     "undo",
     "object.copy",
     "object.add",
-    "object.list_objects",
-    "object.show",
     "node.add",
     "node.edit",
     "node.done",
@@ -230,9 +240,7 @@ WRITE_COMMANDS: set[str] = {
     "node.baseline_revise",
     "link.add",
     "link.delete",
-    "link.list",
     "field.set",
-    "field.list",
     "field.delete",
     "import.import_json",
     "export.export_json",
@@ -242,15 +250,20 @@ WRITE_COMMANDS: set[str] = {
 
 def _command_has_json_param(app: Typer, cmd_name: str) -> bool:
     """Найти команду по имени и проверить, что у неё есть параметр --json."""
-    for c in app.registered_commands:
-        if c.callback and c.callback.__name__ == cmd_name:
-            return _has_json_param(c)
+    grp_name, sep, base_name = cmd_name.partition(".")
+    if not sep:
+        for c in app.registered_commands:
+            if c.callback and c.callback.__name__ == cmd_name:
+                return _has_json_param(c)
+        return False
     for grp in app.registered_groups:
+        if grp.name != grp_name:
+            continue
         typer_app = getattr(grp, "typer_instance", None)
         if typer_app is None:
             continue
         for c in typer_app.registered_commands:
-            if c.callback and c.callback.__name__ == cmd_name:
+            if c.callback and c.callback.__name__ == base_name:
                 return _has_json_param(c)
     return False
 
