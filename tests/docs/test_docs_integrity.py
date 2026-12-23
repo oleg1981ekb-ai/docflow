@@ -95,6 +95,10 @@ def test_registry_rows_have_files() -> None:
         ), f"Нет файла для строки {number}"
 
 
+ALLOWLIST_PATH_TOKENS: Final = {"docs/provenance/"}
+# Директория архива, не_source требований; проверять только локально.
+
+
 def test_paths_in_docs_exist() -> None:
     """Для упомянутых путей проверить существование."""
     for f in _doc_files():
@@ -102,6 +106,8 @@ def test_paths_in_docs_exist() -> None:
             continue
         text = f.read_text(encoding="utf-8")
         for tok in _extract_path_tokens(text):
+            if tok in ALLOWLIST_PATH_TOKENS:
+                continue
             target = ROOT / tok
             assert target.exists(), f"{f}: несуществующий путь {tok}"
 
