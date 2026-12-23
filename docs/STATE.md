@@ -8,10 +8,10 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 916a7477f91428395fc1333d1f1b6a807e0d603c
+- main (точка сверки): 81439d39c69dd7ae1f690564fc01bebd34846253
 - Next:
-  - TEST-GUARDS-2 (покрытие с порогом 78 %, короткий вывод pytest в CI, pytest-cov в dev: нужно согласие владельца на pyproject.toml) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
-  - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца; сверка с DeepWiki после подтверждения индексации владельца
+  - TEST-GUARDS-2 (покрытие с порогом 78 %, pytest-cov в dev, короткий вывод pytest в CI; согласие владельца на pyproject.toml получено 2026-12-22) → CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## ADR
 | № | Название | Статус | Дата |
@@ -28,12 +28,13 @@
 - 00-report.md: updated 2026-12-19
 - 10-verification.md: updated 2026-12-17
 - 11-task-template.md: updated 2026-12-22
-- 12-token-economy.md: updated 2026-12-17
-- 13-architect.md: updated 2026-12-22
+- 12-token-economy.md: updated 2026-12-23
+- 13-architect.md: updated 2026-12-23
 - 14-process.md: updated 2026-12-22
 - 15-repo-settings.md: updated 2026-12-22
 - 16-rehearsal.md: updated 2026-12-22
-- README.md: updated 2026-12-17
+- 17-owner-agreement.md: updated 2026-12-23
+- README.md: updated 2026-12-23
 
 ## Скиллы (.kilo/skills и .claude/skills)
 - docflow-full-report: копии идентичны: да

@@ -1,12 +1,12 @@
 ---
 owner: architect
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # HANDOFF — docflow
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 916a7477f91428395fc1333d1f1b6a807e0d603c последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: 81439d39c69dd7ae1f690564fc01bebd34846253 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
@@ -30,10 +30,12 @@ updated: 2026-12-22
 - DOCS-SYNC-1: HANDOFF State, правило смены чата (ADR-0008 D13, 14-process.md, 11-task-template.md), 15-repo-settings.md
 - ONBOARDING-REHEARSAL: пройдена 2026-12-22 (Claude Code в чистом клоне и новый чат Kilo); 5 пробелов исправлены в REHEARSAL-FIXES (16-rehearsal.md); сверка DeepWiki отложена
 - TEST-GUARDS-1: тесты законов AGENTS.md, проверка документов, запрет skipped (tests/conftest.py), .pre-commit-config.yaml
+- TEST-GUARDS-1 MERGE: PR #27 влит (main 81439d39); тестов 294; два исключения timedelta в allowlist (serializers.py:5 и :215), исправляет CORE-TIMEDELTA-FIX
+- DOCS-SYNC-2: 12-token-economy.md обновлён, 17-owner-agreement.md, чек-лист отклонений исполнителя в 13-architect.md, журнал согласий владельца
 
 ## Next
-- TEST-GUARDS-2 (покрытие с порогом 78 %, короткий вывод pytest в CI, pytest-cov в dev: нужно согласие владельца на pyproject.toml) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
-- Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца; сверка с DeepWiki после подтверждения индексации владельца
+- TEST-GUARDS-2 (покрытие с порогом 78 %, pytest-cov в dev, короткий вывод pytest в CI; согласие владельца на pyproject.toml получено 2026-12-22) → CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
 - Только пути из раздела Allowed текущего TASK; постоянного списка в HANDOFF нет.
@@ -41,6 +43,12 @@ updated: 2026-12-22
 ## Forbidden
 - Без согласия владельца, отдельным PR: docs/SPEC.md, AGENTS.md, CLAUDE.md, README.md, pyproject.toml, .gitignore
 - merge и теги только по заданию MERGE с ожидаемым head sha
+
+## Журнал согласий владельца
+- 2026-12-21: CLAUDE.md становится указателем на 13-architect.md; правило CI: архитектор верит ci: из R-LINE-CI, gh pr checks перед merge делает исполнитель
+- 2026-12-21: DeepWiki как необязательный справочник по коду; ONBOARDING-PACK (scripts/gen_state.py, только стандартная библиотека, STATE.md)
+- 2026-12-22: две фразы в AGENTS.md про merge/теги и формат отчёта; удаление смерженных веток feat/3-core-skeleton и feat/4-scheduling-core; индексация docflow на deepwiki.com подтверждена; pytest-cov в dev-зависимости pyproject.toml и порог покрытия 78 % отдельным PR (TEST-GUARDS-2)
+- 2026-12-23: CORE-TIMEDELTA-FIX перед TASK 6; обновление 12-token-economy.md и 17-owner-agreement.md; смена чата архитектора после merge DOCS-SYNC-2
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.

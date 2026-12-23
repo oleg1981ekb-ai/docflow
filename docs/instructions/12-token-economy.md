@@ -1,35 +1,31 @@
 ---
 owner: architect
-updated: 2026-12-17
+updated: 2026-12-23
 ---
-# Token economy
-## Measured (TASK 1–4.6)
-- Rounds per TASK: 8–11
-- TASK size: 60–80 lines (~2000 tok)
-- R-REPORT: 30–50 lines (~1200 tok)
-- FIX loops: 1–2 per TASK (3000–6000 tok each)
+# 12-token-economy: экономия токенов
 
-## Waste sources
-1. SPEC quotes in TASK (200–500 tok each)
-2. DDL/API duplicated (in ADR)
-3. Boilerplate PRE/VERIFY/DON'T (40% of TASK)
-4. FIX rounds (1–2 per TASK, should be 0–1)
-5. Full 64-char hashes (8-char enough)
-6. pytest tail -3 for LIGHT (use -1)
-7. Verify unchanged files
-## Rules
-1. Reference SPEC §, do not quote
-2. Reference ADR path, do not inline
-3. TASK per 11-task-template.md (LIGHT/NORMAL)
-4. Verification per 10-verification.md tier
-5. R-REPORT: KEY:value for LIGHT, full for NORMAL
-6. Hashes: cut -c1-8 (LIGHT) / cut -c1-16 (NORMAL)
-7. No FIX for LIGHT; 1 max for NORMAL
-8. ls-remote: feat + main only
-9. LIGHT vs NORMAL = content (docs-only vs code), not file count;
-   large LIGHT (>8 files or >400 lines) → `large_light: yes` in R-REPORT.
-## Expected savings
-- TASK size −40%
-- R-REPORT −30%
-- Rounds per TASK −40%
-- Total: ~50–60% fewer tokens per cycle
+Принцип: токены тратятся на решения и проверку, а не на пересказы. Причины правил процесса: docs/adr/0008-process.md.
+
+## Что расходует больше всего
+1. Повторное чтение всего чата на каждом ходе: чем длиннее чат, тем дороже каждый ход.
+2. Доработки (REFINE) из-за неточных заданий: цель 0–1 на задачу.
+3. Цитаты SPEC и дубли ADR в заданиях.
+4. Длинные отчёты вместо одной строки.
+5. Чтение многих файлов вместо STATE.md.
+6. Проверка неизменённых файлов.
+
+## Правила
+1. Один чат на задание исполнителя; архитектор меняется по условиям из 14-process.md (раздел «Смена чата»).
+2. Вход в проект: стартовый промпт, затем STATE.md и HANDOFF; остальные файлы по необходимости.
+3. Отчёт исполнителя только строка R-LINE-CI; детали архитектор берёт из git (diff --stat, diff от последнего проверенного sha).
+4. Задание самодостаточное: Allowed и Forbidden, шаги, проверки и формат отчёта в одном блоке; на SPEC и ADR ссылки (раздел или путь), не цитаты; точные тексты правок в приложениях, чтобы не было доработок.
+5. Повторное ревью после REFINE только по diff от последнего проверенного sha.
+6. Уровень проверки по 10-verification.md; LIGHT (документы) не требует лишних прогонов.
+7. Хэши: в тексте 8 знаков; полный sha только там, где его сверяют (ожидаемый head для merge, состояние ветки).
+8. Полный отчёт только при STOP, BLOCKED, FIX или по запросу архитектора.
+9. В приёмке архитектор одной строкой пишет оценку расхода токенов (≈N тыс., без учёта перечитывания чата).
+10. Крупный LIGHT (более 8 файлов или более 400 строк) делить на отдельные задания.
+
+## Измерения (TASK 1–4.6, для справки)
+- Раундов на задачу: 8–11; доработок: 1–2; размер задания 60–80 строк, отчёт 30–50 строк.
+- Цель текущего процесса: меньше раундов за счёт точных заданий и отчёта одной строкой.
