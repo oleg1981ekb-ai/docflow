@@ -8,7 +8,7 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 81439d39c69dd7ae1f690564fc01bebd34846253
+- main (точка сверки): 4dace32800c54b8a9f461c4800924b96037246cf
 - Next:
   - TEST-GUARDS-2 (покрытие с порогом 78 %, pytest-cov в dev, короткий вывод pytest в CI; согласие владельца на pyproject.toml получено 2026-12-22) → CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
@@ -34,6 +34,7 @@
 - 15-repo-settings.md: updated 2026-12-22
 - 16-rehearsal.md: updated 2026-12-22
 - 17-owner-agreement.md: updated 2026-12-23
+- 18-architect-facts.md: updated 2026-12-23
 - README.md: updated 2026-12-23
 
 ## Скиллы (.kilo/skills и .claude/skills)
