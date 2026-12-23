@@ -1,0 +1,31 @@
+# pre-commit: локальные проверки перед коммитом.
+# Установка: pip install pre-commit (в зависимости проекта pre-commit НЕ входит),
+# затем в корне репозитория: pre-commit install
+# Хуки запускаются автоматически перед каждым git commit.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: ruff-format-check
+        name: ruff format --check
+        entry: ruff format --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: mypy
+        name: mypy
+        entry: python -m mypy
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: gen-state-check
+        name: gen_state.py --check
+        entry: python scripts/gen_state.py --check
+        language: system
+        pass_filenames: false
+        always_run: true
