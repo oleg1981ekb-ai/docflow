@@ -29,9 +29,10 @@ updated: 2026-12-22
 - STATUS-SYNC: фактические настройки main получены через gh api, внесены в 15-repo-settings.md
 - DOCS-SYNC-1: HANDOFF State, правило смены чата (ADR-0008 D13, 14-process.md, 11-task-template.md), 15-repo-settings.md
 - ONBOARDING-REHEARSAL: пройдена 2026-12-22 (Claude Code в чистом клоне и новый чат Kilo); 5 пробелов исправлены в REHEARSAL-FIXES (16-rehearsal.md); сверка DeepWiki отложена
+- TEST-GUARDS-1: тесты законов AGENTS.md, проверка документов, запрет skipped (tests/conftest.py), .pre-commit-config.yaml
 
 ## Next
-- TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- TEST-GUARDS-2 (покрытие с порогом 78 %, короткий вывод pytest в CI, pytest-cov в dev: нужно согласие владельца на pyproject.toml) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
 - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца; сверка с DeepWiki после подтверждения индексации владельца
 
 ## Allowed

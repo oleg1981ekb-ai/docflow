@@ -10,7 +10,7 @@
 ## HANDOFF
 - main (точка сверки): 916a7477f91428395fc1333d1f1b6a807e0d603c
 - Next:
-  - TEST-GUARDS → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - TEST-GUARDS-2 (покрытие с порогом 78 %, короткий вывод pytest в CI, pytest-cov в dev: нужно согласие владельца на pyproject.toml) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: DOCS-SYNC-AGENT после v1.0.0; бейдж DeepWiki в README с согласия владельца; сверка с DeepWiki после подтверждения индексации владельца
 
 ## ADR
