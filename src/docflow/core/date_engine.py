@@ -53,6 +53,11 @@ def add_days(value: date, days: int) -> date:
     return value + timedelta(days=days)
 
 
+def days_until(today: date, end: date) -> int:
+    """Return signed calendar days from today to end."""
+    return (end - today).days
+
+
 def _leaf_descendants(
     state: NodeDateState,
     all_states: Mapping[str, NodeDateState],
