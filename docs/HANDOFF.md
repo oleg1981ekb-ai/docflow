@@ -6,7 +6,7 @@ updated: 2026-12-24
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 4dace32800c54b8a9f461c4800924b96037246cf последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: 0328e33de253867dfc8fccf77e0c73bac1be4987 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
@@ -35,9 +35,11 @@ updated: 2026-12-24
 - DOCS-SYNC-2 MERGE: PR #28 влит (main 4dace328); тестов 294
 - ARCHITECT-FACTS: docs/instructions/18-architect-facts.md (ACK для архитектора без доступа к git), раздел в 13-architect.md
 - TEST-GUARDS-1B: починены вакуумные проверки законов (ROOT, цикл *.sql, тесты на подставленном нарушении), убрана лазейка DOCFLOW_ALLOW_SKIP
+- TEST-GUARDS-1B MERGE: PR #30 влит (main 0328e33d); тестов 305
+- TEST-GUARDS-2: pytest-cov в dev, порог покрытия 78 % и --tb=short в CI (pyproject.toml и ci.yml с согласия владельца, 2026-12-22)
 
 ## Next
-- TEST-GUARDS-2 (покрытие с порогом 78 %, pytest-cov в dev, короткий вывод pytest в CI; согласие владельца на pyproject.toml получено 2026-12-22) → CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed

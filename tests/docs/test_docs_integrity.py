@@ -141,3 +141,34 @@ def test_line_counts() -> None:
     claude_lines = len(CLAUDE_PATH.read_text(encoding="utf-8").splitlines())
     assert agen_lines <= 45, "AGENTS.md больше 45 строк"
     assert claude_lines <= 10, "CLAUDE.md больше 10 строк"
+
+
+# Порог покрытия из ci.yml; порог можно только повышать (2026-12-22, TEST-GUARDS-2)
+MIN_COVERAGE: Final = 78
+
+
+def parse_cov_threshold(ci_text: str) -> int | None:
+    """Извлечь значение N из --cov-fail-under=N, либо None."""
+    match = re.search(r"--cov-fail-under=(\d+)", ci_text)
+    if match is None:
+        return None
+    return int(match.group(1))
+
+
+def test_ci_workflow_has_cov_threshold() -> None:
+    """Порог в .github/workflows/ci.yml найден и не меньше MIN_COVERAGE."""
+    ci_path = ROOT / ".github" / "workflows" / "ci.yml"
+    ci_text = ci_path.read_text(encoding="utf-8")
+    threshold = parse_cov_threshold(ci_text)
+    assert threshold is not None, f"В {ci_path} не найдено --cov-fail-under=N"
+    assert threshold >= MIN_COVERAGE, f"Порог {threshold} меньше MIN_COVERAGE {MIN_COVERAGE}"
+
+
+def test_parse_cov_threshold_missing_returns_none() -> None:
+    """Текст без --cov-fail-under даёт None."""
+    assert parse_cov_threshold("python -m pytest -q") is None
+
+
+def test_parse_cov_threshold_parses_70() -> None:
+    """Текст с --cov-fail-under=70 даёт 70."""
+    assert parse_cov_threshold("run: python -m pytest --cov-fail-under=70") == 70

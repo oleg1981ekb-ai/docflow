@@ -1,6 +1,6 @@
 ---
 owner: architect
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 # 15-repo-settings: настройки GitHub
 
@@ -29,7 +29,7 @@ updated: 2026-12-22
 В настройках репозитория открыть раздел защиты веток (Branches или Rules, зависит от интерфейса GitHub) и сверить правило для main с таблицей. Расхождение записать в журнал ниже и сообщить архитектору.
 
 ## Что делает ci
-Python 3.11 на ubuntu-latest: ruff check, ruff format --check, python -m mypy, python -m pytest -q -p no:cacheprovider. Источник истины: .github/workflows/ci.yml.
+Python 3.11 на ubuntu-latest: ruff check, ruff format --check, python -m mypy, python -m pytest -q -p no:cacheprovider --tb=short --cov=src/docflow --cov-fail-under=78 (порог покрытия 78 %, только повышать). Источник истины: .github/workflows/ci.yml.
 
 ## Журнал
 - 2026-12-21: владелец сообщил, что защита main включена, обязательная проверка ci.
