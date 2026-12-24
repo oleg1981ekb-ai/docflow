@@ -1,6 +1,6 @@
 ---
 owner: architect
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # HANDOFF — docflow
 
@@ -34,6 +34,7 @@ updated: 2026-12-23
 - DOCS-SYNC-2: 12-token-economy.md обновлён, 17-owner-agreement.md, чек-лист отклонений исполнителя в 13-architect.md, журнал согласий владельца
 - DOCS-SYNC-2 MERGE: PR #28 влит (main 4dace328); тестов 294
 - ARCHITECT-FACTS: docs/instructions/18-architect-facts.md (ACK для архитектора без доступа к git), раздел в 13-architect.md
+- TEST-GUARDS-1B: починены вакуумные проверки законов (ROOT, цикл *.sql, тесты на подставленном нарушении), убрана лазейка DOCFLOW_ALLOW_SKIP
 
 ## Next
 - TEST-GUARDS-2 (покрытие с порогом 78 %, pytest-cov в dev, короткий вывод pytest в CI; согласие владельца на pyproject.toml получено 2026-12-22) → CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
@@ -51,7 +52,7 @@ updated: 2026-12-23
 - 2026-12-21: DeepWiki как необязательный справочник по коду; ONBOARDING-PACK (scripts/gen_state.py, только стандартная библиотека, STATE.md)
 - 2026-12-22: две фразы в AGENTS.md про merge/теги и формат отчёта; удаление смерженных веток feat/3-core-skeleton и feat/4-scheduling-core; индексация docflow на deepwiki.com подтверждена; pytest-cov в dev-зависимости pyproject.toml и порог покрытия 78 % отдельным PR (TEST-GUARDS-2)
 - 2026-12-23: CORE-TIMEDELTA-FIX перед TASK 6; обновление 12-token-economy.md и 17-owner-agreement.md; смена чата архитектора после merge DOCS-SYNC-2
-- 2026-12-23: блок ARCHITECT-FACTS (ACK без доступа к git) отдельным документом PR перед сменой архитектора
+- 2026-12-23: блок ARCHITECT-FACTS (ACK без доступа к git) отдельным документным PR перед сменой архитектора
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.
