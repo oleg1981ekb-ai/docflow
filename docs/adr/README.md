@@ -8,6 +8,7 @@
 | 0004 | Versioned JSON pack import/export | Accepted | 2026-12-17 |
 | 0005 | CLI Surface (Typer + Questionary) | Accepted | 2026-12-18 |
 | 0006 | Export contract and traffic-light marker | Accepted | 2026-12-18 |
+| 0007 | Traffic-light marker in XLSX number format | Accepted | 2026-12-24 |
 | 0008 | Рабочий процесс | Accepted | 2026-12-21 |
 
 ## Правила реестра

@@ -8,9 +8,9 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): d14af20235a5e27a4283f030d6ef14beecc6ea5d
+- main (точка сверки): 276fef3b548d13a6defbd0049b81fad99abf2b91
 - Next:
-  - TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## ADR
@@ -21,8 +21,9 @@
 | 0004 | Versioned JSON pack import/export | Accepted | 2026-12-17 |
 | 0005 | CLI Surface (Typer + Questionary) | Accepted | 2026-12-18 |
 | 0006 | Export contract and traffic-light marker | Accepted | 2026-12-18 |
+| 0007 | Traffic-light marker in XLSX number format | Accepted | 2026-12-24 |
 | 0008 | Рабочий процесс | Accepted | 2026-12-21 |
-- файлов ADR: 7
+- файлов ADR: 8
 
 ## Инструкции (docs/instructions)
 - 00-report.md: updated 2026-12-19

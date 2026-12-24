@@ -12,10 +12,12 @@ from .serializers import (
     serialize_object,
     serialize_progress,
 )
+from .xlsx_report import build_report, write_report
 
 __all__ = [
     "ImportResult",
     "PackError",
+    "build_report",
     "export_pack",
     "import_pack",
     "serialize_due",
@@ -26,4 +28,5 @@ __all__ = [
     "serialize_node",
     "serialize_object",
     "serialize_progress",
+    "write_report",
 ]
