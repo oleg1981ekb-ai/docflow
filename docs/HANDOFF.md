@@ -6,7 +6,7 @@ updated: 2026-12-24
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 0328e33de253867dfc8fccf77e0c73bac1be4987 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: 106e360d3dbc675d3e02ca2a0fd3e59247008d99 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
@@ -37,9 +37,11 @@ updated: 2026-12-24
 - TEST-GUARDS-1B: починены вакуумные проверки законов (ROOT, цикл *.sql, тесты на подставленном нарушении), убрана лазейка DOCFLOW_ALLOW_SKIP
 - TEST-GUARDS-1B MERGE: PR #30 влит (main 0328e33d); тестов 305
 - TEST-GUARDS-2: pytest-cov в dev, порог покрытия 78 % и --tb=short в CI (pyproject.toml и ci.yml с согласия владельца, 2026-12-22)
+- TEST-GUARDS-2 MERGE: PR #31 влит (main 106e360d); тестов 308; покрытие 79,22 %, порог 78 %
+- CORE-TIMEDELTA-FIX: расчёт срока и знаковая разница дней вынесены в core (add_days, days_until); allowlist законов пуст
 
 ## Next
-- CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- Смена архитектора на DeepSeek после merge этого PR (согласие владельца 2026-12-24) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
@@ -55,6 +57,7 @@ updated: 2026-12-24
 - 2026-12-22: две фразы в AGENTS.md про merge/теги и формат отчёта; удаление смерженных веток feat/3-core-skeleton и feat/4-scheduling-core; индексация docflow на deepwiki.com подтверждена; pytest-cov в dev-зависимости pyproject.toml и порог покрытия 78 % отдельным PR (TEST-GUARDS-2)
 - 2026-12-23: CORE-TIMEDELTA-FIX перед TASK 6; обновление 12-token-economy.md и 17-owner-agreement.md; смена чата архитектора после merge DOCS-SYNC-2
 - 2026-12-23: блок ARCHITECT-FACTS (ACK без доступа к git) отдельным документным PR перед сменой архитектора
+- 2026-12-24: смена архитектора на DeepSeek после merge CORE-TIMEDELTA-FIX, перед TASK 6, с контролем первых приёмок
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.

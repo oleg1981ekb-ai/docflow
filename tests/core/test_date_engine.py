@@ -9,6 +9,7 @@ from docflow.core.date_engine import (
     add_days,
     compute_effective_end,
     compute_start,
+    days_until,
     duration_days,
     format_date_iso,
     format_date_ru,
@@ -155,3 +156,29 @@ def test_de17_active_leaf_takes_priority_over_later_excluded_leaf() -> None:
     assert compute_effective_end(group, {"g": group, "a": active, "b": excluded}) == date(
         2026, 1, 10
     )
+
+
+def test_de18_days_until_positive() -> None:
+    assert days_until(date(2026, 6, 15), date(2026, 6, 20)) == 5
+
+
+def test_de19_days_until_zero() -> None:
+    assert days_until(date(2026, 6, 15), date(2026, 6, 15)) == 0
+
+
+def test_de20_days_until_negative() -> None:
+    assert days_until(date(2026, 6, 20), date(2026, 6, 15)) == -5
+
+
+def test_de21_days_until_cross_month() -> None:
+    assert days_until(date(2026, 1, 31), date(2026, 2, 1)) == 1
+
+
+def test_de22_days_until_cross_year() -> None:
+    assert days_until(date(2026, 12, 31), date(2027, 1, 1)) == 1
+
+
+def test_de23_days_until_consistent_with_add_days() -> None:
+    for n in (-5, 0, 7):
+        d = date(2026, 6, 1)
+        assert days_until(d, add_days(d, n)) == n

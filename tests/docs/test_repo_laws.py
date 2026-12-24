@@ -38,14 +38,8 @@ def db_conn(tmp_path: Path) -> Iterator[sqlite3.Connection]:
 # 1a. Расчёт сроков только в core: запрет timedelta / calendar вне core
 # ---------------------------------------------------------------------------
 
-# Разрешенные нарушения на текущем main (src/ не менять).
-# Каждая запись — (путь_относительно_root, номер_строки).
-# Добавлено при обнаружении violations on main:
-# serializers.py:5 (import timedelta) и :215 (использование).
-ALLOWLIST_DATE_VIOLATIONS: set[tuple[str, int]] = {
-    ("src/docflow/import_export/serializers.py", 5),
-    ("src/docflow/import_export/serializers.py", 215),
-}
+# Нарушений на main нет; исправлено CORE-TIMEDELTA-FIX.
+ALLOWLIST_DATE_VIOLATIONS: set[tuple[str, int]] = set()
 
 
 def find_timedelta_violations(root: Path) -> set[tuple[str, int]]:

@@ -2,10 +2,10 @@
 
 import json
 import sqlite3
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
-from docflow.core.date_engine import NodeDateState, compute_effective_end
+from docflow.core.date_engine import NodeDateState, add_days, compute_effective_end, days_until
 from docflow.operations.errors import OperationError
 from docflow.operations.graph_loader import load_graph
 
@@ -212,7 +212,7 @@ def serialize_due(conn: sqlite3.Connection, days: int = 7) -> list[dict[str, Any
         )
     rows, states = _context(conn)
     today = date.today()
-    cutoff = today + timedelta(days=days)
+    cutoff = add_days(today, days)
     due: list[dict[str, Any]] = []
     for node_id, row in rows.items():
         state = states[node_id]
@@ -226,7 +226,7 @@ def serialize_due(conn: sqlite3.Connection, days: int = 7) -> list[dict[str, Any
         ):
             continue
         item = _node_payload(node_id, rows, states)
-        item["days_remaining"] = (state.end_date - today).days
+        item["days_remaining"] = days_until(today, state.end_date)
         due.append(item)
     due.sort(
         key=lambda item: (
