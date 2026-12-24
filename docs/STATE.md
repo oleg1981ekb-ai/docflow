@@ -8,9 +8,9 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 106e360d3dbc675d3e02ca2a0fd3e59247008d99
+- main (точка сверки): d14af20235a5e27a4283f030d6ef14beecc6ea5d
 - Next:
-  - Смена архитектора на DeepSeek после merge этого PR (согласие владельца 2026-12-24) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## ADR
