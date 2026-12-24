@@ -15,7 +15,7 @@ from typer import Typer
 from docflow.db.connection import open_db
 from docflow.db.runner import apply_migrations
 
-ROOT: Path = Path(__file__).resolve().parent.parent  # /Users/test/code/docflow
+ROOT: Path = Path(__file__).resolve().parents[2]  # /Users/test/code/docflow
 SRC_DOCFLOW: Path = ROOT / "src" / "docflow"
 CORE_DIR: Path = SRC_DOCFLOW / "core"
 
@@ -48,11 +48,13 @@ ALLOWLIST_DATE_VIOLATIONS: set[tuple[str, int]] = {
 }
 
 
-def _find_date_violations() -> set[tuple[str, int]]:
+def find_timedelta_violations(root: Path) -> set[tuple[str, int]]:
     """Найти все violation'ы timedelta/calendar в src/docflow (кроме core)."""
     violations: set[tuple[str, int]] = set()
-    for path in sorted(SRC_DOCFLOW.rglob("*.py")):
-        if CORE_DIR in path.parents:
+    src_docflow = root / "src" / "docflow"
+    core_dir = src_docflow / "core"
+    for path in sorted(src_docflow.rglob("*.py")):
+        if core_dir in path.parents:
             continue
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -62,25 +64,25 @@ def _find_date_violations() -> set[tuple[str, int]]:
             if isinstance(node, ast.ImportFrom) and node.module == "datetime":
                 for alias in node.names:
                     if alias.name == "timedelta":
-                        violations.add((str(path.relative_to(ROOT)), node.lineno))
+                        violations.add((str(path.relative_to(root)), node.lineno))
             if isinstance(node, ast.Name) and node.id == "timedelta":
-                violations.add((str(path.relative_to(ROOT)), node.lineno))
+                violations.add((str(path.relative_to(root)), node.lineno))
             if isinstance(node, ast.Attribute) and node.attr == "timedelta":
-                violations.add((str(path.relative_to(ROOT)), node.lineno))
+                violations.add((str(path.relative_to(root)), node.lineno))
             if (
                 isinstance(node, ast.ImportFrom)
                 and node.module
                 and node.module.startswith("calendar")
             ):
-                violations.add((str(path.relative_to(ROOT)), node.lineno))
+                violations.add((str(path.relative_to(root)), node.lineno))
             if isinstance(node, ast.Import) and any(a.name == "calendar" for a in node.names):
-                violations.add((str(path.relative_to(ROOT)), node.lineno))
+                violations.add((str(path.relative_to(root)), node.lineno))
     return violations
 
 
 def test_1a_no_timedelta_calendar_outside_core() -> None:
     """Проверка: нет импорта timedelta, datetime.timedelta и модуля calendaroutside core."""
-    violations = _find_date_violations()
+    violations = find_timedelta_violations(ROOT)
     assert violations.issubset(ALLOWLIST_DATE_VIOLATIONS), (
         f"Unexpected date-engine violations outside core: {violations - ALLOWLIST_DATE_VIOLATIONS}"
     )
@@ -93,24 +95,128 @@ def test_1a_no_timedelta_calendar_outside_core() -> None:
 DDL_PATTERN = r"\b(CREATE|ALTER|DROP)\s+(TABLE|INDEX|TRIGGER|VIEW)\b"
 
 
-def test_1b_no_ddl_outside_migrations() -> None:
-    """Проверка: CREATE/ALTER/DROP (TABLE/INDEX/TRIGGER/VIEW) нетoutside db/migrations."""
-    violations: list[tuple[str, int, str]] = []
-    for path in sorted(SRC_DOCFLOW.rglob("*.py")):
-        if CORE_DIR in path.parents:
+def find_ddl_violations(root: Path) -> set[tuple[str, int]]:
+    """Найти CREATE/ALTER/DROP (TABLE/INDEX/TRIGGER/VIEW) outside db/migrations."""
+    violations: set[tuple[str, int]] = set()
+    src_docflow = root / "src" / "docflow"
+    core_dir = src_docflow / "core"
+    for path in sorted(src_docflow.rglob("*.py")):
+        if core_dir in path.parents:
             continue
         text = path.read_text(encoding="utf-8")
         for i, line in enumerate(text.splitlines(), start=1):
             if re.search(DDL_PATTERN, line, re.IGNORECASE):
-                violations.append((str(path.relative_to(ROOT)), i, line.strip()))
-    for sql_path in sorted(SRC_DOCFLOW.rglob("*.sql")):
+                violations.add((str(path.relative_to(root)), i))
+    for sql_path in sorted(src_docflow.rglob("*.sql")):
         if "/db/migrations/" in str(sql_path):
             continue
-        text = path.read_text(encoding="utf-8")
+        text = sql_path.read_text(encoding="utf-8")
         for i, line in enumerate(text.splitlines(), start=1):
             if re.search(DDL_PATTERN, line, re.IGNORECASE):
-                violations.append((str(path.relative_to(ROOT)), i, line.strip()))
+                violations.add((str(sql_path.relative_to(root)), i))
+    return violations
+
+
+def test_1b_no_ddl_outside_migrations() -> None:
+    """Проверка: CREATE/ALTER/DROP (TABLE/INDEX/TRIGGER/VIEW) нетoutside db/migrations."""
+    violations = find_ddl_violations(ROOT)
     assert not violations, f"Found DDL outside migrations: {violations}"
+
+
+# Guard: SRC_DOCFLOW exists with ≥10 .py files
+def test_1b_src_docflow_has_min_py_files() -> None:
+    """Защита: в src/docflow существует минимум 10 .py файлов."""
+    py_files = list((ROOT / "src" / "docflow").rglob("*.py"))
+    assert len(py_files) >= 10, f"Expected ≥10 .py files in src/docflow, got {len(py_files)}"
+
+
+# Guard: CORE_DIR exists
+def test_1b_core_dir_exists() -> None:
+    """Защита: core/ директория существует."""
+    assert (ROOT / "src" / "docflow" / "core").exists(), "CORE_DIR does not exist"
+
+
+# ---------------------------------------------------------------------------
+# Тесты на подставленное нарушение (tmp_path): проверки не вакуумные
+# ---------------------------------------------------------------------------
+
+
+def _make_mini_tree(tmp_path: Path, relpath: str, content: str) -> Path:
+    """Создать файл в мини-дереве src/docflow внутри tmp_path."""
+    target = tmp_path / "src" / "docflow" / relpath
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    return tmp_path
+
+
+def test_probe_timedelta_violation_found(tmp_path: Path) -> None:
+    """Подставленное нарушение timedelta вне core: ровно одно."""
+    _make_mini_tree(tmp_path, "db/probe.py", "from datetime import timedelta\n")
+    violations = find_timedelta_violations(tmp_path)
+    assert len(violations) == 1, f"Expected exactly 1 violation, got {violations}"
+    assert all(p.startswith("src/docflow/") for p, _ in violations), violations
+
+
+def test_probe_timedelta_clean_tree(tmp_path: Path) -> None:
+    """Чистое дерево: нет timedelta-нарушений."""
+    _make_mini_tree(tmp_path, "db/probe.py", "x = 1\n")
+    violations = find_timedelta_violations(tmp_path)
+    assert violations == set(), f"Expected no violations, got {violations}"
+
+
+def test_probe_timedelta_core_exempt(tmp_path: Path) -> None:
+    """Файл внутри core/: не считается нарушением."""
+    _make_mini_tree(
+        tmp_path, "core/probe.py", "from datetime import timedelta\n_X = timedelta(days=1)\n"
+    )
+    violations = find_timedelta_violations(tmp_path)
+    assert violations == set(), f"Expected no violations (core exempt), got {violations}"
+
+
+def test_probe_ddl_violation_found(tmp_path: Path) -> None:
+    """Подставленное DDL-нарушение вне migrations: ровно одно."""
+    _make_mini_tree(tmp_path, "probe_ddl.py", 'x = "CREATE TABLE t (a int)"\n')
+    violations = find_ddl_violations(tmp_path)
+    assert len(violations) == 1, f"Expected exactly 1 violation, got {violations}"
+
+
+def test_probe_ddl_clean_tree(tmp_path: Path) -> None:
+    """Чистое дерево: нет DDL-нарушений."""
+    _make_mini_tree(tmp_path, "probe.py", "x = 1\n")
+    violations = find_ddl_violations(tmp_path)
+    assert violations == set(), f"Expected no violations, got {violations}"
+
+
+def test_probe_ddl_migrations_exempt(tmp_path: Path) -> None:
+    """Файл внутри db/migrations/: не считается нарушением."""
+    _make_mini_tree(
+        tmp_path,
+        "db/migrations/probe.sql",
+        "CREATE TABLE t (a int);\n",
+    )
+    violations = find_ddl_violations(tmp_path)
+    assert violations == set(), f"Expected no violations (migrations exempt), got {violations}"
+
+
+def test_probe_audit_delete_violation_found(tmp_path: Path) -> None:
+    """Подставленное удаление audit_log вне core: ровно одно."""
+    _make_mini_tree(tmp_path, "probe_audit.py", 'sql = "DELETE FROM audit_log"\n')
+    violations = find_audit_delete_violations(tmp_path)
+    assert len(violations) == 1, f"Expected exactly 1 violation, got {violations}"
+
+
+def test_probe_audit_delete_clean_tree(tmp_path: Path) -> None:
+    """Чистое дерево: нет audit-нарушений."""
+    _make_mini_tree(tmp_path, "probe.py", "x = 1\n")
+    violations = find_audit_delete_violations(tmp_path)
+    assert violations == set(), f"Expected no violations, got {violations}"
+
+
+def test_probe_audit_delete_core_exempt(tmp_path: Path) -> None:
+    """Файл внутри core/: не считается нарушением."""
+    _make_mini_tree(tmp_path, "core/probe.py", 'sql = "DELETE FROM audit_log"\n')
+    violations = find_audit_delete_violations(tmp_path)
+    assert violations == set(), f"Expected no violations (core exempt), got {violations}"
 
 
 # ---------------------------------------------------------------------------
@@ -118,10 +224,18 @@ def test_1b_no_ddl_outside_migrations() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_1c_backup_before_migration_note() -> None:
-    """Примечание: существующий тест test_apply_migrations_backs_up_only_when_pending в
-    tests/db/test_backup.py проверяет создание бэкапа перед применением миграции.
-    Дублировать не нужно — см. dev-нотку."""
+def test_1c_backup_migration_note() -> None:
+    """Проверка существования функции test_apply_migrations_backs_up_only_when_pending."""
+    backup_path = ROOT / "tests" / "db" / "test_backup.py"
+    assert backup_path.exists(), f"{backup_path} does not exist"
+    tree = ast.parse(backup_path.read_text(encoding="utf-8"))
+    func_names = {
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    msg = "Function test_apply_migrations_backs_up_only_when_pending not found"
+    assert "test_apply_migrations_backs_up_only_when_pending" in func_names, msg
 
 
 # ---------------------------------------------------------------------------
@@ -131,21 +245,29 @@ def test_1c_backup_before_migration_note() -> None:
 AUDIT_TABLE: str = "audit_log"
 
 
-def test_1d_no_audit_deletion_outside_core() -> None:
-    """Проверка: в src/docflow (кроме migrations) нет DELETE FROM/DROP TABLE/TRUNCATE audit_log."""
-    violations: list[tuple[str, int, str]] = []
-    for path in sorted(SRC_DOCFLOW.rglob("*.py")):
-        if CORE_DIR in path.parents:
+def find_audit_delete_violations(root: Path) -> set[tuple[str, int]]:
+    """Найти DELETE FROM/DROP TABLE/TRUNCATE audit_log outside core."""
+    violations: set[tuple[str, int]] = set()
+    src_docflow = root / "src" / "docflow"
+    core_dir = src_docflow / "core"
+    for path in sorted(src_docflow.rglob("*.py")):
+        if core_dir in path.parents:
             continue
         text = path.read_text(encoding="utf-8")
         for i, line in enumerate(text.splitlines(), start=1):
             stripped = line.strip()
             if re.search(r"\bDELETE\s+FROM\s+" + AUDIT_TABLE, stripped, re.IGNORECASE):
-                violations.append((str(path.relative_to(ROOT)), i, stripped))
+                violations.add((str(path.relative_to(root)), i))
             if re.search(r"\bDROP\s+TABLE\s+" + AUDIT_TABLE, stripped, re.IGNORECASE):
-                violations.append((str(path.relative_to(ROOT)), i, stripped))
+                violations.add((str(path.relative_to(root)), i))
             if re.search(r"\bTRUNCATE\s+" + AUDIT_TABLE, stripped, re.IGNORECASE):
-                violations.append((str(path.relative_to(ROOT)), i, stripped))
+                violations.add((str(path.relative_to(root)), i))
+    return violations
+
+
+def test_1d_no_audit_deletion_outside_core() -> None:
+    """Проверка: в src/docflow (кроме migrations) нет DELETE FROM/DROP TABLE/TRUNCATE audit_log."""
+    violations = find_audit_delete_violations(ROOT)
     assert not violations, f"Found audit deletion outside core: {violations}"
 
 
