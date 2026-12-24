@@ -8,9 +8,9 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 4dace32800c54b8a9f461c4800924b96037246cf
+- main (точка сверки): 0328e33de253867dfc8fccf77e0c73bac1be4987
 - Next:
-  - TEST-GUARDS-2 (покрытие с порогом 78 %, pytest-cov в dev, короткий вывод pytest в CI; согласие владельца на pyproject.toml получено 2026-12-22) → CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - CORE-TIMEDELTA-FIX (расчёт срока из import_export/serializers.py в core/, убрать 2 записи allowlist) → TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## ADR
@@ -31,7 +31,7 @@
 - 12-token-economy.md: updated 2026-12-23
 - 13-architect.md: updated 2026-12-24
 - 14-process.md: updated 2026-12-22
-- 15-repo-settings.md: updated 2026-12-22
+- 15-repo-settings.md: updated 2026-12-24
 - 16-rehearsal.md: updated 2026-12-22
 - 17-owner-agreement.md: updated 2026-12-23
 - 18-architect-facts.md: updated 2026-12-23
@@ -47,7 +47,7 @@
 - ruff check
 - ruff format --check
 - python -m mypy
-- python -m pytest -q -p no:cacheprovider
+- python -m pytest -q -p no:cacheprovider --tb=short --cov=src/docflow --cov-report=term:skip-covered --cov-fail-under=78
 
 ## Защищённые файлы
 - AGENTS.md, CLAUDE.md, docs/SPEC.md, README.md, pyproject.toml, .gitignore
