@@ -2,14 +2,14 @@
 
 from datetime import date
 
-from docflow.core.date_engine import NodeDateState
+from docflow.core.date_engine import NodeDateState, compute_start
 
 
 def _leaf_nodes(
     state: NodeDateState,
     states: dict[str, NodeDateState],
 ) -> list[NodeDateState]:
-    """Return non-excluded leaf descendant stages of a group state (recursive)."""
+    """Return all leaf descendant stages of a group state (recursive)."""
     leaves: list[NodeDateState] = []
     pending = list(state.children_ids)
     visited: set[str] = set()
@@ -21,7 +21,7 @@ def _leaf_nodes(
         child = states[node_id]
         if child.is_group:
             pending.extend(child.children_ids)
-        elif not child.is_excluded:
+        else:
             leaves.append(child)
     return leaves
 
@@ -41,8 +41,10 @@ def compute_traffic_light(
 
     Rules:
     - done (done_date is not None): 🟢
+    - manual_override stage (not done): 🔴 if overdue, otherwise 🟡 when
+      the calculated start from predecessors is later than the fixed start
     - overdue (effective end < today): 🔴
-    - within threshold days from today, or manual_override conflict: 🟡
+    - within threshold days from today: 🟡
     - otherwise: 🟢
     - group: the most alarming colour of its non-excluded leaf descendants
       (groups without non-excluded leaves return 🟢)
@@ -64,6 +66,19 @@ def compute_traffic_light(
             for leaf in selected
         ]
         return max(colours, key=_rank)
+
+    if state.manual_override:
+        # Overdue stays red; manual_override conflict gives yellow.
+        if state.end_date is not None and (state.end_date - today).days < 0:
+            return "🔴"
+        computed_start = compute_start(state.node_id, states)
+        if (
+            computed_start is not None
+            and state.start_date is not None
+            and computed_start > state.start_date
+        ):
+            return "🟡"
+        return "🟢"
 
     effective_end = state.end_date
     if effective_end is None:

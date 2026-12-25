@@ -133,8 +133,8 @@ def test_tl_group_with_visible_active_leaf() -> None:
     assert result == "🔴"
 
 
-def test_tl_group_all_excluded_returns_green() -> None:
-    """Group with all leaves excluded returns 🟢."""
+def test_tl_group_all_excluded_falls_back_to_leaves() -> None:
+    """Group with all leaves excluded falls back to those leaves."""
     today = date(2026, 1, 15)
 
     leaf = NodeDateState(
@@ -144,7 +144,7 @@ def test_tl_group_all_excluded_returns_green() -> None:
         is_excluded=True,
         done_date=None,
         start_date=date(2026, 1, 1),
-        end_date=date(2026, 1, 10),
+        end_date=date(2026, 1, 10),  # before today -> red
         manual_override=False,
         lag_in=(),
         is_group=False,
@@ -167,7 +167,7 @@ def test_tl_group_all_excluded_returns_green() -> None:
 
     states = {"1": group, "2": leaf}
     result = compute_traffic_light(group, states, today=today)
-    assert result == "🟢"
+    assert result == "🔴"
 
 
 def test_tl_effective_end_none_returns_green() -> None:

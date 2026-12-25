@@ -217,7 +217,7 @@ def test_xr11_traffic_light_on_writes_marker(db_conn: sqlite3.Connection) -> Non
         cell = ws.cell(row=row, column=5)
         if cell.value is not None:
             fmt = str(cell.number_format)
-            for marker in ("RED", "YELLOW", "GREEN"):
+            for marker in ("просрочен", "внимание", "в срок", "исполнен"):
                 if marker in fmt:
                     markers.append(marker)
     assert len(markers) > 0
@@ -374,3 +374,480 @@ def test_xr15_confirmation_and_custom_fields_on_separate_sheets(
     fields_ws = wb["Пользовательские поля"]
     field_values = [str(cell.value) for row in fields_ws.iter_rows() for cell in row]
     assert any("42" in value for value in field_values)
+
+
+def test_f1_marker_words_in_number_format(db_conn: sqlite3.Connection) -> None:
+    """F1: number_format is DD.MM.YYYY "<слово>" with Russian words."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф1",
+                    "number": "1",
+                },
+                _stage(
+                    "overdue",
+                    parent="object",
+                    number="1.1",
+                    start="2026-01-01",
+                    end="2026-01-10",
+                ),
+                _stage(
+                    "nearly_due",
+                    parent="object",
+                    number="1.2",
+                    start="2026-01-01",
+                    end="2026-12-30",
+                ),
+                _stage(
+                    "on_time",
+                    parent="object",
+                    number="1.3",
+                    start="2026-01-01",
+                    end="2027-06-01",
+                ),
+            ],
+        },
+    )
+    today = date(2026, 12, 24)
+    wb = build_report(
+        db_conn,
+        object_id=result.created_ids["nodes"]["object"],
+        traffic_light=True,
+        today=today,
+    )
+    ws = wb.active
+
+    fmt_by_value: dict[date, str] = {}
+    for row in range(4, ws.max_row + 1):
+        cell = ws.cell(row=row, column=5)
+        if cell.value is not None and isinstance(cell.value, date):
+            fmt_by_value[cell.value] = str(cell.number_format)
+
+    fmt_overdue = fmt_by_value.get(date(2026, 1, 10), "")
+    assert "просрочен" in fmt_overdue, f"Expected 'просрочен', got: {fmt_overdue}"
+    fmt_nearly = fmt_by_value.get(date(2026, 12, 30), "")
+    assert "внимание" in fmt_nearly, f"Expected 'внимание', got: {fmt_nearly}"
+    fmt_on_time = fmt_by_value.get(date(2027, 6, 1), "")
+    assert "в срок" in fmt_on_time, f"Expected 'в срок', got: {fmt_on_time}"
+
+
+def test_f2_manual_override_conflict_yellow(db_conn: sqlite3.Connection) -> None:
+    """F2: manual_override with compute_start > start_date → yellow."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф2",
+                    "number": "1",
+                },
+                _stage(
+                    "pred",
+                    parent="object",
+                    number="1.1",
+                    start="2027-04-01",
+                    end="2027-04-10",
+                ),
+                _stage(
+                    "fixed",
+                    parent="object",
+                    number="1.2",
+                    start="2027-04-01",
+                    end="2027-04-20",
+                    manual_override=True,
+                ),
+            ],
+            "links": [
+                {"from": "pred", "to": "fixed", "lag": 0},
+            ],
+        },
+    )
+    today = date(2027, 4, 1)
+    wb = build_report(
+        db_conn,
+        object_id=result.created_ids["nodes"]["object"],
+        traffic_light=True,
+        today=today,
+    )
+    ws = wb.active
+
+    fmt_by_value: dict[date, str] = {}
+    fill_by_value: dict[date, Any] = {}
+    for row in range(4, ws.max_row + 1):
+        cell = ws.cell(row=row, column=5)
+        val = cell.value
+        if val is not None and isinstance(val, date):
+            fmt_by_value[val] = str(cell.number_format)
+            fill_by_value[val] = cell.fill
+
+    assert date(2027, 4, 10) in fmt_by_value
+    fmt_fixed = fmt_by_value[date(2027, 4, 10)]
+    assert "внимание" in fmt_fixed, f"Expected 'внимание', got: {fmt_fixed}"
+    # Yellow fill for manual_override conflict
+    assert "FFEB9C" in str(fill_by_value[date(2027, 4, 10)])
+
+
+def test_f3_tree_traversal_order(db_conn: sqlite3.Connection) -> None:
+    """F3: rows follow tree traversal; siblings sorted by numeric components."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф3",
+                    "number": "1",
+                },
+                {
+                    "key": "a",
+                    "parent": "object",
+                    "node_type": "stage",
+                    "name": "group a",
+                    "number": "1.2",
+                },
+                _stage("b", parent="object", number="1.3"),
+                _stage("c", parent="a", number="9.1"),
+            ],
+        },
+    )
+    wb = build_report(db_conn, object_id=result.created_ids["nodes"]["object"])
+    ws = wb.active
+
+    numbers: list[str] = []
+    for row in range(4, ws.max_row + 1):
+        value = ws.cell(row=row, column=1).value
+        if value is not None:
+            numbers.append(str(value))
+
+    # Tree traversal: a → c → b (child right after its parent, before next sibling).
+    # Flat sort would give a, b, c (1.2 < 1.3 < 9.1).
+    assert numbers.index("1.2") < numbers.index("9.1") < numbers.index("1.3"), (
+        f"Expected tree order [1.2, 9.1, 1.3], got: {numbers}"
+    )
+
+
+def test_f4_object_number_in_column_a(db_conn: sqlite3.Connection) -> None:
+    """F4: object number in column A; merge B–F preserved."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф4",
+                    "number": "42",
+                },
+                _stage(
+                    "s1",
+                    parent="object",
+                    number="42.1",
+                    start="2026-01-01",
+                    end="2026-12-31",
+                ),
+            ],
+        },
+    )
+    wb = build_report(db_conn, object_id=result.created_ids["nodes"]["object"])
+    ws = wb.active
+
+    # Object row at row 4: number in column A
+    obj_number = ws.cell(row=4, column=1).value
+    assert obj_number == "42", f"Expected '42' in column A, got: {obj_number}"
+
+    # B-F merged for object row at row 4
+    merged_rows = {r.min_row for r in ws.merged_cells.ranges if r.min_col == 2 and r.max_col == 6}
+    assert 4 in merged_rows, f"Object row 4 should have B–F merge, merged rows: {merged_rows}"
+
+
+def test_f5_sheets_per_book_and_number_address(db_conn: sqlite3.Connection) -> None:
+    """F5: one 'Подтверждения' and one 'Пользовательские поля' sheet per book.
+    Rows in report order; replace ID with номер; subitem address per §4.1."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф5",
+                    "number": "5",
+                },
+                _stage(
+                    "conf",
+                    parent="object",
+                    number="5.1",
+                    start="2026-12-01",
+                    end="2026-12-10",
+                    done_date="2026-12-05",
+                    confirmation="акт №1",
+                ),
+                _stage("field", parent="object", number="5.2"),
+            ],
+            "custom_fields": [
+                {
+                    "node": "field",
+                    "field_name": "cost",
+                    "field_type": "number",
+                    "value": "100",
+                }
+            ],
+        },
+    )
+    wb = build_report(db_conn, object_id=result.created_ids["nodes"]["object"])
+
+    # One of each sheet (not one per root)
+    assert "Подтверждения" in wb.sheetnames
+    assert "Пользовательские поля" in wb.sheetnames
+    conf_count = list(wb.sheetnames).count("Подтверждения")
+    fields_count = list(wb.sheetnames).count("Пользовательские поля")
+    assert conf_count == 1, f"Expected 1 'Подтверждения' sheet, got {conf_count}"
+    assert fields_count == 1, f"Expected 1 'Пользовательские поля' sheet, got {fields_count}"
+
+    # First column shows number, not node_id
+    conf_ws = wb["Подтверждения"]
+    first_data_cell = str(conf_ws.cell(row=2, column=1).value)
+    assert first_data_cell == "5" or first_data_cell.startswith("5."), (
+        f"Expected node number in first column, got: {first_data_cell}"
+    )
+
+    fields_ws = wb["Пользовательские поля"]
+    first_field_cell = str(fields_ws.cell(row=2, column=1).value)
+    assert first_field_cell == "5" or first_field_cell.startswith("5."), (
+        f"Expected node number in first column, got: {first_field_cell}"
+    )
+
+
+def test_f6_print_setup_fit_to_page_and_widths(db_conn: sqlite3.Connection) -> None:
+    """F6: fitToPage; column widths; wrap text in B, C, F."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф6",
+                    "number": "6",
+                },
+                _stage(
+                    "s1",
+                    parent="object",
+                    number="6.1",
+                    start="2026-12-01",
+                    end="2026-12-10",
+                ),
+            ],
+        },
+    )
+    wb = build_report(db_conn, object_id=result.created_ids["nodes"]["object"])
+    ws = wb.active
+
+    # fitToPage
+    assert ws.sheet_properties.pageSetUpPr.fitToPage is True
+
+    # Column widths
+    expected_widths = {"A": 8, "B": 60, "C": 25, "D": 14, "E": 24, "F": 50}
+    for col_letter, expected_width in expected_widths.items():
+        actual_width = ws.column_dimensions[col_letter].width
+        assert actual_width == expected_width, (
+            f"Column {col_letter}: expected {expected_width}, got {actual_width}"
+        )
+
+    # Wrap text in B, C, F columns
+    for col in (2, 3, 6):
+        cell = ws.cell(row=1, column=col)
+        assert cell.alignment.wrap_text is True, f"Column {col} should have wrap_text True"
+
+
+def test_f7_text_cells_not_formula(db_conn: sqlite3.Connection) -> None:
+    """F7: title and custom rows are text (data_type 's'), not formula."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф7",
+                    "number": "7",
+                },
+                _stage(
+                    "s1",
+                    parent="object",
+                    number="7.1",
+                    start="2026-12-01",
+                    end="2026-12-10",
+                ),
+            ],
+        },
+    )
+    wb = build_report(db_conn, object_id=result.created_ids["nodes"]["object"])
+    ws = wb.active
+
+    # Title cell A1 should be text, not formula
+    title_cell = ws["A1"]
+    assert title_cell.data_type == "s", (
+        f"Expected data_type 's' for title, got: {title_cell.data_type}"
+    )
+
+    # A cell of a stage row should be text
+    a_cell = ws.cell(row=5, column=1)
+    assert a_cell.data_type == "s", f"Expected data_type 's' for A cell, got: {a_cell.data_type}"
+
+    # Check text cells have data_type 's'
+    for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=6):
+        for cell in row:
+            if cell.value is not None and isinstance(cell.value, str):
+                if cell.value.startswith("="):
+                    continue
+                assert cell.data_type == "s", (
+                    f"Expected data_type 's' for value '{cell.value[:20]}', got: {cell.data_type}"
+                )
+
+
+def test_f8_progress_date_format(db_conn: sqlite3.Connection) -> None:
+    """F8: progress entry DD.MM.ГГГГ - текст."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф8",
+                    "number": "8",
+                },
+                _stage("s1", parent="object", number="8.1"),
+            ],
+            "progress_log": [
+                {"node": "s1", "text": "Работа начата"},
+            ],
+        },
+    )
+    today = date(2026, 12, 24)
+    wb = build_report(
+        db_conn,
+        object_id=result.created_ids["nodes"]["object"],
+        today=today,
+    )
+    ws = wb.active
+
+    # Find progress text in column F
+    found = False
+    for row in range(4, ws.max_row + 1):
+        cell = ws.cell(row=row, column=6)
+        if cell.value is not None and "Работа начата" in str(cell.value):
+            found = True
+            text = str(cell.value)
+            assert " - " in text, f"Expected ' - ' separator, got: {text}"
+            date_part = text.split(" - ")[0]
+            parts = date_part.split(".")
+            assert len(parts) == 3, f"Expected DD.MM.YYYY, got: {date_part}"
+            assert len(parts[0]) == 2
+            assert len(parts[1]) == 2
+            assert len(parts[2]) == 4
+
+    assert found, "Progress text 'Работа начата' should be found"
+
+
+def test_f9_done_row_fill_and_executed_marker(db_conn: sqlite3.Connection) -> None:
+    """F9: completed row fill D9D9D9; executed stage E cell green with 'исполнен'."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "object",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Ф9",
+                    "number": "9",
+                },
+                _stage(
+                    "done",
+                    parent="object",
+                    start="2026-12-01",
+                    end="2026-12-10",
+                    done_date="2026-12-05",
+                    confirmation="act-1",
+                ),
+                _stage(
+                    "active",
+                    parent="object",
+                    start="2026-12-01",
+                    end="2027-06-01",
+                ),
+            ],
+        },
+    )
+    today = date(2026, 12, 24)
+    wb = build_report(
+        db_conn,
+        object_id=result.created_ids["nodes"]["object"],
+        traffic_light=True,
+        today=today,
+    )
+    ws = wb.active
+
+    # Find done row
+    done_fill = None
+    done_fmt = None
+    for row in range(4, ws.max_row + 1):
+        cell = ws.cell(row=row, column=5)
+        val = cell.value
+        if val is not None and isinstance(val, date) and val == date(2026, 12, 5):
+            done_fill = cell.fill
+            done_fmt = str(cell.number_format)
+            break
+
+    assert done_fill is not None, "Done stage row should be found"
+    # Fill should be D9D9D9
+    assert done_fill.start_color.rgb in ("D9D9D9", "00D9D9D9"), (
+        f"Expected D9D9D9 fill, got: {done_fill.start_color.rgb}"
+    )
+
+    # With traffic_light on done stage, E cell should have 'исполнен' marker
+    assert done_fmt is not None and "исполнен" in done_fmt, f"Expected 'исполнен' in number_format, got: {done_fmt}"

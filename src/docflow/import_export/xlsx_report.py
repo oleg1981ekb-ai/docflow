@@ -30,16 +30,23 @@ _OBJECT_TITLE = (
     "определения сметной стоимости по объекту «{}»"
 )
 
-_TRAFFIC_MARKERS: dict[str, str] = {"🔴": "RED", "🟡": "YELLOW", "🟢": "GREEN"}
+_TRAFFIC_MARKERS: dict[str, str] = {
+    "🔴": "просрочен",
+    "🟡": "внимание",
+    "🟢": "в срок",
+}
 
 FILL_HEADER = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
 FILL_OBJECT = PatternFill(start_color="D6E4F0", end_color="D6E4F0", fill_type="solid")
-FILL_DONE = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
+FILL_DONE = PatternFill(start_color="D9D9D9", end_color="D9D9D9", fill_type="solid")
 FILL_TRAFFIC: dict[str, PatternFill] = {
     "🔴": PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid"),
     "🟡": PatternFill(start_color="FFEB9C", end_color="FFEB9C", fill_type="solid"),
     "🟢": PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid"),
 }
+
+COLUMN_WIDTHS: dict[str, int] = {"A": 8, "B": 60, "C": 25, "D": 14, "E": 24, "F": 50}
+WRAP_COLUMNS: tuple[int, ...] = (2, 3, 6)
 
 
 def _number_sort_key(number: str | None, node_id: str) -> tuple[int, tuple[int, ...], str, str]:
@@ -48,6 +55,31 @@ def _number_sort_key(number: str | None, node_id: str) -> tuple[int, tuple[int, 
     if components and all(component.isdigit() for component in components):
         return 0, tuple(int(part) for part in components), "", node_id
     return 1, (), text, node_id
+
+
+def _order_tree(
+    root_id: str,
+    states: dict[str, NodeDateState],
+    visible_ids: set[str],
+    nodes: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Tree traversal order from root; siblings sorted by numeric number components."""
+    ordered: list[str] = []
+    visited: set[str] = set()
+
+    def _traverse(node_id: str) -> None:
+        if node_id in visited or node_id not in visible_ids:
+            return
+        visited.add(node_id)
+        if node_id != root_id:
+            ordered.append(node_id)
+        children = [cid for cid in states[node_id].children_ids if cid in visible_ids]
+        children.sort(key=lambda cid: _number_sort_key(nodes.get(cid, {}).get("number"), cid))
+        for child_id in children:
+            _traverse(child_id)
+
+    _traverse(root_id)
+    return ordered
 
 
 def _row_dicts(cursor: sqlite3.Cursor) -> list[dict[str, Any]]:
@@ -117,6 +149,16 @@ def _collect_visible_ids(
     return visible
 
 
+def _format_progress_date(value: str) -> str:
+    """Convert created_at (ISO date/datetime) to DD.MM.YYYY."""
+    text = value.strip()
+    date_part = text.split("T")[0].split(" ")[0]
+    parts = date_part.split("-")
+    if len(parts) == 3 and all(part.isdigit() for part in parts):
+        return f"{parts[2]}.{parts[1]}.{parts[0]}"
+    return text
+
+
 def _progress_text(conn: sqlite3.Connection, node_id: str) -> str:
     rows = conn.execute(
         "SELECT created_at, text FROM progress_log WHERE node_id = ? ORDER BY created_at, id",
@@ -124,7 +166,7 @@ def _progress_text(conn: sqlite3.Connection, node_id: str) -> str:
     ).fetchall()
     entries = []
     for created_at, text in rows:
-        entries.append(f"{created_at} - {text}")
+        entries.append(f"{_format_progress_date(created_at)} - {text}")
     return "\n".join(entries)
 
 
@@ -137,6 +179,14 @@ def _node_payloads(
     return {str(row["id"]): row for row in rows}
 
 
+def _set_text_cell(ws: Any, row: int, col: int, value: str) -> None:
+    """Write a string cell ensuring data_type 's' (text, not formula)."""
+    cell = ws.cell(row=row, column=col)
+    cell.value = value
+    if cell.data_type == "f":
+        cell.data_type = "s"
+
+
 def _write_header(
     ws: Any,
     *,
@@ -146,24 +196,29 @@ def _write_header(
 ) -> None:
     """Write header rows 1–3 per §7.1: title, column names, report date."""
     if template_path is None:
-        ws["A1"] = title
+        _set_text_cell(ws, 1, 1, title)
         ws["A1"].font = Font(bold=True, size=12)
         for col_idx, name in enumerate(COLUMNS, start=1):
-            cell = ws.cell(row=2, column=col_idx, value=name)
+            _set_text_cell(ws, 2, col_idx, name)
+            cell = ws.cell(row=2, column=col_idx)
             cell.font = Font(bold=True, size=10)
         date_cell = ws.cell(row=3, column=4, value=today)
         date_cell.number_format = DATE_FORMAT
     else:
         # template already contains rows 1-3; only override A1 and the date cell
-        ws["A1"] = title
+        _set_text_cell(ws, 1, 1, title)
         date_cell = ws.cell(row=3, column=4, value=today)
         date_cell.number_format = DATE_FORMAT
 
 
-def _write_object_row(ws: Any, row_idx: int, name: str) -> None:
+def _write_object_row(ws: Any, row_idx: int, name: str, number: str = "") -> None:
     """Object row: merged B–F, bold, filled."""
+    _set_text_cell(ws, row_idx, 1, number or "")
     ws.merge_cells(start_row=row_idx, start_column=2, end_row=row_idx, end_column=6)
-    cell = ws.cell(row=row_idx, column=2, value=name)
+    cell = ws.cell(row=row_idx, column=2)
+    cell.value = name
+    if cell.data_type == "f":
+        cell.data_type = "s"
     cell.font = Font(bold=True, size=10)
     for col in range(1, 7):
         ws.cell(row=row_idx, column=col).fill = FILL_OBJECT
@@ -180,9 +235,9 @@ def _write_stage_row(
     today: date,
 ) -> None:
     """Write a stage row with dates, progress text and optional traffic light."""
-    ws.cell(row=row_idx, column=1, value=node.get("number"))
-    ws.cell(row=row_idx, column=2, value=node.get("name"))
-    ws.cell(row=row_idx, column=3, value=node.get("executor"))
+    _set_text_cell(ws, row_idx, 1, str(node.get("number") or ""))
+    _set_text_cell(ws, row_idx, 2, str(node.get("name") or ""))
+    _set_text_cell(ws, row_idx, 3, str(node.get("executor") or ""))
 
     if state.start_date is not None:
         start_cell = ws.cell(row=row_idx, column=4, value=state.start_date)
@@ -195,9 +250,14 @@ def _write_stage_row(
         if traffic_light:
             colour = compute_traffic_light(state, states, today=today)
             end_cell.fill = FILL_TRAFFIC.get(colour, FILL_TRAFFIC["🟢"])
-            marker = _TRAFFIC_MARKERS.get(colour)
-            if marker is not None:
-                end_cell.number_format = f'{DATE_FORMAT};;;"{marker}"'
+            if state.done_date is not None:
+                # Executed stage: E cell stays green with "исполнен" marker
+                end_cell.fill = FILL_TRAFFIC["🟢"]
+                end_cell.number_format = f'{DATE_FORMAT} "исполнен"'
+            else:
+                word = _TRAFFIC_MARKERS.get(colour)
+                if word is not None:
+                    end_cell.number_format = f'{DATE_FORMAT} "{word}"'
 
     if state.done_date is not None:
         for col in range(1, 7):
@@ -205,16 +265,27 @@ def _write_stage_row(
 
     progress = node.get("_progress_text")
     if progress:
-        progress_cell = ws.cell(row=row_idx, column=6, value=progress)
+        progress_cell = ws.cell(row=row_idx, column=6)
+        progress_cell.value = progress
+        if progress_cell.data_type == "f":
+            progress_cell.data_type = "s"
         progress_cell.alignment = Alignment(wrap_text=True)
 
 
 def _write_group_row(ws: Any, row_idx: int, node: dict[str, Any]) -> None:
     """Group row: dates empty per §7.2."""
-    ws.cell(row=row_idx, column=1, value=node.get("number"))
-    ws.cell(row=row_idx, column=2, value=node.get("name"))
-    ws.cell(row=row_idx, column=3, value=node.get("executor"))
-    ws.cell(row=row_idx, column=6, value="")
+    _set_text_cell(ws, row_idx, 1, str(node.get("number") or ""))
+    _set_text_cell(ws, row_idx, 2, str(node.get("name") or ""))
+    _set_text_cell(ws, row_idx, 3, str(node.get("executor") or ""))
+    _set_text_cell(ws, row_idx, 6, "")
+
+
+def _node_address(node: dict[str, Any]) -> str:
+    """Return the node's address per SPEC §4.1 (number field)."""
+    number = node.get("number")
+    if number:
+        return str(number)
+    return ""
 
 
 def _write_confirmation_sheet(
@@ -222,17 +293,19 @@ def _write_confirmation_sheet(
     conn: sqlite3.Connection,
     nodes: dict[str, dict[str, Any]],
     visible_ids: set[str],
+    report_order: list[str] | None = None,
 ) -> None:
     """Confirmations sheet per §7.2 (отдельный лист)."""
     ws = wb.create_sheet(title="Подтверждения")
     ws.append(["Узел", "Мероприятие", "Подтверждение"])
-    for node_id in sorted(visible_ids):
+    ids = report_order if report_order else sorted(visible_ids)
+    for node_id in ids:
         row = conn.execute("SELECT confirmation FROM nodes WHERE id = ?", (node_id,)).fetchone()
         confirmation = row[0] if row is not None and row[0] is not None else None
         if confirmation is None:
             continue
         node = nodes.get(node_id, {})
-        ws.append([node_id, node.get("name", ""), confirmation])
+        ws.append([_node_address(node), node.get("name", ""), confirmation])
 
 
 def _write_custom_fields_sheet(
@@ -240,11 +313,13 @@ def _write_custom_fields_sheet(
     conn: sqlite3.Connection,
     nodes: dict[str, dict[str, Any]],
     visible_ids: set[str],
+    report_order: list[str] | None = None,
 ) -> None:
     """Custom fields sheet per §7.2 (отдельный лист)."""
     ws = wb.create_sheet(title="Пользовательские поля")
     ws.append(["Узел", "Мероприятие", "Поле", "Тип", "Значение"])
-    for node_id in sorted(visible_ids):
+    ids = report_order if report_order else sorted(visible_ids)
+    for node_id in ids:
         field_rows = conn.execute(
             "SELECT field_name, field_type, value FROM custom_fields "
             "WHERE node_id = ? ORDER BY field_name",
@@ -252,15 +327,22 @@ def _write_custom_fields_sheet(
         ).fetchall()
         node = nodes.get(node_id, {})
         for field_name, field_type, value in field_rows:
-            ws.append([node_id, node.get("name", ""), field_name, field_type, value])
+            ws.append([_node_address(node), node.get("name", ""), field_name, field_type, value])
 
 
 def _setup_print(ws: Any) -> None:
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = True
     ws.page_setup.fitToHeight = False
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.print_title_rows = "1:3"
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    for col_letter, width in COLUMN_WIDTHS.items():
+        ws.column_dimensions[col_letter].width = width
+    for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=6):
+        for cell in row:
+            if cell.column in WRAP_COLUMNS:
+                cell.alignment = Alignment(wrap_text=True)
 
 
 def build_report(
@@ -320,25 +402,25 @@ def build_report(
     nodes = _node_payloads(conn, states, set())
 
     row_idx = 4
+    # Collect all visible IDs per root for report order and sheet writing
+    per_root_order: dict[str, list[str]] = {}
+    all_visible_ordered: list[str] = []
     for root in roots:
         root_state = states[root]
         root_node = nodes.get(root, {"name": root})
 
         if all_objects or root_state.parent_id is None:
-            _write_object_row(ws, row_idx, str(root_node.get("name", root)))
+            _write_object_row(
+                ws, row_idx, str(root_node.get("name", root)), root_node.get("number", "")
+            )
             row_idx += 1
 
         visible_ids = _collect_visible_ids(states, root_id=root, hide_done=hide_done)
+        ordered = _order_tree(root, states, visible_ids, nodes)
+        per_root_order[root] = ordered
+        all_visible_ordered.extend(ordered)
 
-        ordered: list[tuple[tuple[int, tuple[int, ...], str, str], str]] = []
-        for node_id in visible_ids:
-            if node_id == root:
-                continue
-            node = nodes.get(node_id, {})
-            ordered.append((_number_sort_key(node.get("number"), node_id), node_id))
-        ordered.sort(key=lambda item: item[0])
-
-        for _, node_id in ordered:
+        for node_id in ordered:
             state = states[node_id]
             node = dict(nodes.get(node_id, {}))
             node["_progress_text"] = _progress_text(conn, node_id)
@@ -356,10 +438,10 @@ def build_report(
                 )
             row_idx += 1
 
-    for root in roots:
-        visible_ids = _collect_visible_ids(states, root_id=root, hide_done=hide_done)
-        _write_confirmation_sheet(wb, conn, nodes, visible_ids)
-        _write_custom_fields_sheet(wb, conn, nodes, visible_ids)
+    # One confirmation and one custom_fields sheet per book, rows in report order
+    all_visible_ids: set[str] = set(all_visible_ordered)
+    _write_confirmation_sheet(wb, conn, nodes, all_visible_ids, report_order=all_visible_ordered)
+    _write_custom_fields_sheet(wb, conn, nodes, all_visible_ids, report_order=all_visible_ordered)
 
     _setup_print(ws)
     return wb
