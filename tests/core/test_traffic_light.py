@@ -133,43 +133,6 @@ def test_tl_group_with_visible_active_leaf() -> None:
     assert result == "🔴"
 
 
-def test_tl_group_all_excluded_falls_back_to_leaves() -> None:
-    """Group with all leaves excluded falls back to those leaves."""
-    today = date(2026, 1, 15)
-
-    leaf = NodeDateState(
-        node_id="2",
-        node_type="stage",
-        parent_id="1",
-        is_excluded=True,
-        done_date=None,
-        start_date=date(2026, 1, 1),
-        end_date=date(2026, 1, 10),  # before today -> red
-        manual_override=False,
-        lag_in=(),
-        is_group=False,
-        children_ids=(),
-    )
-
-    group = NodeDateState(
-        node_id="1",
-        node_type="stage",
-        parent_id=None,
-        is_excluded=False,
-        done_date=None,
-        start_date=date(2026, 1, 1),
-        end_date=None,
-        manual_override=False,
-        lag_in=(),
-        is_group=True,
-        children_ids=("2",),
-    )
-
-    states = {"1": group, "2": leaf}
-    result = compute_traffic_light(group, states, today=today)
-    assert result == "🔴"
-
-
 def test_tl_effective_end_none_returns_green() -> None:
     """Node without effective end date returns 🟢."""
     today = date(2026, 1, 15)
@@ -282,3 +245,40 @@ def test_tl_group_with_mixed_excluded() -> None:
     result = compute_traffic_light(group, states, today=today)
     # Active leaf 🟡 is the most alarming visible one; excluded leaf doesn't count
     assert result == "🟡"
+
+
+def test_tl_group_all_excluded_returns_green() -> None:
+    """Group with all leaves excluded returns 🟢."""
+    today = date(2026, 1, 15)
+
+    leaf = NodeDateState(
+        node_id="2",
+        node_type="stage",
+        parent_id="1",
+        is_excluded=True,
+        done_date=None,
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 1, 10),
+        manual_override=False,
+        lag_in=(),
+        is_group=False,
+        children_ids=(),
+    )
+
+    group = NodeDateState(
+        node_id="1",
+        node_type="stage",
+        parent_id=None,
+        is_excluded=False,
+        done_date=None,
+        start_date=date(2026, 1, 1),
+        end_date=None,
+        manual_override=False,
+        lag_in=(),
+        is_group=True,
+        children_ids=("2",),
+    )
+
+    states = {"1": group, "2": leaf}
+    result = compute_traffic_light(group, states, today=today)
+    assert result == "🟢"

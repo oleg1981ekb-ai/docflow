@@ -852,3 +852,302 @@ def test_f9_done_row_fill_and_executed_marker(db_conn: sqlite3.Connection) -> No
     # With traffic_light on done stage, E cell should have 'исполнен' marker
     assert done_fmt is not None, "done_fmt should not be None"
     assert "исполнен" in done_fmt, "expected 'исполнен' marker"
+
+
+def test_r2_manual_override_within_threshold_returns_yellow(
+    db_conn: sqlite3.Connection,
+) -> None:
+    """R2: зафиксированный этап без конфликта со сроком today+1 → 🟡."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "1",
+                },
+                {
+                    "key": "fixed_stage",
+                    "parent": "obj",
+                    "node_type": "stage",
+                    "name": "Зафиксированный этап",
+                    "start": "2026-12-01",
+                    "end": "2026-12-25",
+                    "manual_override": True,
+                },
+            ],
+        },
+    )
+    today = date(2026, 12, 24)
+    wb = build_report(
+        db_conn,
+        object_id=result.created_ids["nodes"]["obj"],
+        traffic_light=True,
+        today=today,
+    )
+    ws = wb.active
+    found = False
+    for row in range(4, ws.max_row + 1):
+        if ws.cell(row=row, column=2).value == "Зафиксированный этап":
+            end_cell = ws.cell(row=row, column=5)
+            assert end_cell.fill.start_color.rgb in ("FFEB9C", "00FFEB9C"), (
+                f"Expected yellow fill, got {end_cell.fill.start_color.rgb}"
+            )
+            found = True
+    assert found
+
+
+def test_r2_manual_override_overdue_returns_red(
+    db_conn: sqlite3.Connection,
+) -> None:
+    """R2: просроченный зафиксированный → 🔴."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "1",
+                },
+                {
+                    "key": "fixed_stage",
+                    "parent": "obj",
+                    "node_type": "stage",
+                    "name": "Просроченный зафиксированный",
+                    "start": "2026-12-01",
+                    "end": "2026-12-10",
+                    "manual_override": True,
+                },
+            ],
+        },
+    )
+    today = date(2026, 12, 24)
+    wb = build_report(
+        db_conn,
+        object_id=result.created_ids["nodes"]["obj"],
+        traffic_light=True,
+        today=today,
+    )
+    ws = wb.active
+    found = False
+    for row in range(4, ws.max_row + 1):
+        if ws.cell(row=row, column=2).value == "Просроченный зафиксированный":
+            end_cell = ws.cell(row=row, column=5)
+            assert end_cell.fill.start_color.rgb in ("FFC7CE", "00FFC7CE"), (
+                f"Expected red fill, got {end_cell.fill.start_color.rgb}"
+            )
+            found = True
+    assert found
+
+
+def test_r3_siblings_no_number_sorted_by_sort_order(
+    db_conn: sqlite3.Connection,
+) -> None:
+    """R3: два узла без номера, sort_order обратен порядку id."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "1",
+                },
+                {
+                    "key": "z_node",
+                    "parent": "obj",
+                    "node_type": "stage",
+                    "name": "По sort_order первый",
+                    "sort_order": 1,
+                    "start": "2027-04-01",
+                    "end": "2027-04-10",
+                },
+                {
+                    "key": "a_node",
+                    "parent": "obj",
+                    "node_type": "stage",
+                    "name": "По sort_order второй",
+                    "sort_order": 2,
+                    "start": "2027-04-01",
+                    "end": "2027-04-10",
+                },
+            ],
+        },
+    )
+    wb = build_report(db_conn, object_id=result.created_ids["nodes"]["obj"])
+    ws = wb.active
+    names = []
+    for row in range(4, ws.max_row + 1):
+        val = ws.cell(row=row, column=2).value
+        if val is not None:
+            names.append(str(val))
+    assert names.index("По sort_order первый") < names.index("По sort_order второй")
+
+
+def test_r4_objects_sorted_by_number_not_id(db_conn: sqlite3.Connection) -> None:
+    """R4: два объекта, где порядок id обратен порядку номеров."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "z_obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект Z",
+                    "number": "1",
+                    "start": "2027-04-01",
+                    "end": "2027-04-10",
+                },
+                {
+                    "key": "a_obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект А",
+                    "number": "2",
+                    "start": "2027-04-01",
+                    "end": "2027-04-10",
+                },
+            ],
+        },
+    )
+    z_id = result.created_ids["nodes"]["z_obj"]
+    a_id = result.created_ids["nodes"]["a_obj"]
+    db_conn.execute("UPDATE nodes SET id = ? WHERE id = ?", ("zzz-object", z_id))
+    db_conn.execute("UPDATE nodes SET id = ? WHERE id = ?", ("aaa-object", a_id))
+    db_conn.commit()
+
+    wb = build_report(db_conn, all_objects=True, title="Сводный отчёт")
+    ws = wb.active
+    names = []
+    for row in range(4, ws.max_row + 1):
+        val = ws.cell(row=row, column=2).value
+        if val is not None:
+            names.append(str(val))
+    assert names.index("Объект Z") < names.index("Объект А")
+
+
+def test_r5_subitem_address_in_confirmation_sheet(
+    db_conn: sqlite3.Connection,
+) -> None:
+    """R5: подпункт с подтверждением, проверить столбец «Узел»."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "5",
+                },
+                {
+                    "key": "subitem",
+                    "parent": "obj",
+                    "node_type": "stage",
+                    "name": "Подпункт",
+                    "sort_order": 1,
+                    "start": "2026-12-01",
+                    "end": "2026-12-10",
+                    "done_date": "2026-12-05",
+                    "confirmation": "act-2",
+                },
+            ],
+        },
+    )
+    obj_id = result.created_ids["nodes"]["obj"]
+    wb = build_report(db_conn, object_id=obj_id)
+    conf_sheet = None
+    for name in wb.sheetnames:
+        if name == "Подтверждения":
+            conf_sheet = wb[name]
+            break
+    assert conf_sheet is not None
+    found = False
+    for row in range(2, conf_sheet.max_row + 1):
+        if conf_sheet.cell(row=row, column=1).value == "5#2":
+            found = True
+            break
+    assert found
+
+
+def test_r6_no_formula_cells_in_sheets(db_conn: sqlite3.Connection) -> None:
+    """R6: "=2+2" в подтверждении и поле; нет ячеек data_type "f"."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "5",
+                    "start": "2026-12-01",
+                    "end": "2026-12-10",
+                    "done_date": "2026-12-05",
+                    "confirmation": "=2+2",
+                },
+            ],
+            "custom_fields": [
+                {
+                    "node": "obj",
+                    "field_name": "Поле 1",
+                    "field_type": "text",
+                    "value": "=2+2",
+                },
+            ],
+        },
+    )
+    obj_id = result.created_ids["nodes"]["obj"]
+    wb = build_report(db_conn, object_id=obj_id)
+    for sheet_name in wb.sheetnames:
+        ws = wb[sheet_name]
+        for row in ws.iter_rows():
+            for cell in row:
+                assert cell.data_type != "f", (
+                    f"Formula cell found in {sheet_name} at {cell.coordinate}: {cell.value}"
+                )
+
+
+def test_r7_template_preserves_column_width(db_conn: sqlite3.Connection, tmp_path: Path) -> None:
+    """R7: шаблон с другой шириной колонки B сохраняет её."""
+    from openpyxl import Workbook
+
+    ids = _import_object_with_stages(db_conn)
+
+    template = Workbook()
+    ws_template = template.active
+    ws_template.column_dimensions["B"].width = 99
+    template_path = tmp_path / "template.xlsx"
+    template.save(template_path)
+
+    wb = build_report(db_conn, object_id=ids["object"], template_path=str(template_path))
+    assert wb.active.column_dimensions["B"].width == 99

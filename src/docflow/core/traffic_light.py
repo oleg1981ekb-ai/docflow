@@ -9,7 +9,7 @@ def _leaf_nodes(
     state: NodeDateState,
     states: dict[str, NodeDateState],
 ) -> list[NodeDateState]:
-    """Return all leaf descendant stages of a group state (recursive)."""
+    """Return all leaf descendant stages of a group state (recursive), excluding excluded."""
     leaves: list[NodeDateState] = []
     pending = list(state.children_ids)
     visited: set[str] = set()
@@ -21,7 +21,7 @@ def _leaf_nodes(
         child = states[node_id]
         if child.is_group:
             pending.extend(child.children_ids)
-        else:
+        elif not child.is_excluded:
             leaves.append(child)
     return leaves
 
@@ -39,11 +39,10 @@ def compute_traffic_light(
 ) -> str:
     """Return traffic-light colour for a single node state.
 
-    Rules:
+    Rules (priority order):
     - done (done_date is not None): 🟢
-    - manual_override stage (not done): 🔴 if overdue, otherwise 🟡 when
-      the calculated start from predecessors is later than the fixed start
     - overdue (effective end < today): 🔴
+    - manual_override conflict (compute_start > start_date): 🟡
     - within threshold days from today: 🟡
     - otherwise: 🟢
     - group: the most alarming colour of its non-excluded leaf descendants
@@ -67,10 +66,14 @@ def compute_traffic_light(
         ]
         return max(colours, key=_rank)
 
+    days_remaining: int | None = None
+    if state.end_date is not None:
+        days_remaining = (state.end_date - today).days
+
+    if days_remaining is not None and days_remaining < 0:
+        return "🔴"
+
     if state.manual_override:
-        # Overdue stays red; manual_override conflict gives yellow.
-        if state.end_date is not None and (state.end_date - today).days < 0:
-            return "🔴"
         computed_start = compute_start(state.node_id, states)
         if (
             computed_start is not None
@@ -78,18 +81,8 @@ def compute_traffic_light(
             and computed_start > state.start_date
         ):
             return "🟡"
-        return "🟢"
 
-    effective_end = state.end_date
-    if effective_end is None:
-        return "🟢"
-
-    days_remaining = (effective_end - today).days
-
-    if days_remaining < 0:
-        return "🔴"
-
-    if days_remaining <= threshold:
+    if days_remaining is not None and days_remaining <= threshold:
         return "🟡"
 
     return "🟢"

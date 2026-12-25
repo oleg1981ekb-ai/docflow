@@ -49,12 +49,19 @@ COLUMN_WIDTHS: dict[str, int] = {"A": 8, "B": 60, "C": 25, "D": 14, "E": 24, "F"
 WRAP_COLUMNS: tuple[int, ...] = (2, 3, 6)
 
 
-def _number_sort_key(number: str | None, node_id: str) -> tuple[int, tuple[int, ...], str, str]:
-    text = str(number) if number is not None else ""
-    components = re.split(r"[.#]", text)
-    if components and all(component.isdigit() for component in components):
-        return 0, tuple(int(part) for part in components), "", node_id
-    return 1, (), text, node_id
+def _sibling_sort_key(node: dict[str, Any] | None, node_id: str) -> tuple[Any, ...]:
+    """Sort key for siblings: numeric number first, else (sort_order, created_at, id)."""
+    if node is not None:
+        number = node.get("number")
+        if number is not None:
+            text = str(number).strip()
+            if text:
+                components = re.split(r"[.#]", text)
+                if components and all(component.isdigit() for component in components):
+                    return (0, tuple(int(part) for part in components))
+    sort_order = node.get("sort_order", 0) if node is not None else 0
+    created_at = node.get("created_at", "") if node is not None else ""
+    return (1, (int(sort_order), str(created_at), node_id))
 
 
 def _order_tree(
@@ -74,7 +81,7 @@ def _order_tree(
         if node_id != root_id:
             ordered.append(node_id)
         children = [cid for cid in states[node_id].children_ids if cid in visible_ids]
-        children.sort(key=lambda cid: _number_sort_key(nodes.get(cid, {}).get("number"), cid))
+        children.sort(key=lambda cid: _sibling_sort_key(nodes.get(cid), cid))
         for child_id in children:
             _traverse(child_id)
 
@@ -175,7 +182,8 @@ def _node_payloads(
     states: dict[str, NodeDateState],
     visible_ids: set[str],
 ) -> dict[str, dict[str, Any]]:
-    rows = _row_dicts(conn.execute("SELECT id, number, name, executor FROM nodes"))
+    query = "SELECT id, number, name, executor, sort_order, created_at FROM nodes"
+    rows = _row_dicts(conn.execute(query))
     return {str(row["id"]): row for row in rows}
 
 
@@ -288,24 +296,62 @@ def _node_address(node: dict[str, Any]) -> str:
     return ""
 
 
+def _node_address_map(
+    nodes: dict[str, dict[str, Any]],
+    states: dict[str, NodeDateState],
+) -> dict[str, str]:
+    """Build address map: number if present, else <parent address>#<sort_order+1>."""
+    cache: dict[str, str] = {}
+
+    def _addr(node_id: str) -> str:
+        if node_id in cache:
+            return cache[node_id]
+        node = nodes.get(node_id, {})
+        number = node.get("number")
+        if number:
+            addr = str(number)
+        else:
+            state = states.get(node_id)
+            if state is not None and state.parent_id:
+                parent_addr = _addr(state.parent_id)
+                addr = f"{parent_addr}#{node.get('sort_order', 0) + 1}"
+            else:
+                addr = str(node.get("sort_order", 0) + 1)
+        cache[node_id] = addr
+        return addr
+
+    return {nid: _addr(nid) for nid in nodes}
+
+
+def _append_text_row(ws: Any, values: list[Any]) -> None:
+    """Append a row forcing string cells to data_type 's' (not formula, R6)."""
+    ws.append(values)
+    for cell in ws[ws.max_row]:
+        if cell.data_type == "f":
+            cell.data_type = "s"
+
+
 def _write_confirmation_sheet(
     wb: Workbook,
     conn: sqlite3.Connection,
     nodes: dict[str, dict[str, Any]],
     visible_ids: set[str],
     report_order: list[str] | None = None,
+    states: dict[str, NodeDateState] | None = None,
 ) -> None:
     """Confirmations sheet per §7.2 (отдельный лист)."""
     ws = wb.create_sheet(title="Подтверждения")
-    ws.append(["Узел", "Мероприятие", "Подтверждение"])
+    _append_text_row(ws, ["Узел", "Мероприятие", "Подтверждение"])
     ids = report_order if report_order else sorted(visible_ids)
+    address_map = _node_address_map(nodes, states) if states else {}
     for node_id in ids:
         row = conn.execute("SELECT confirmation FROM nodes WHERE id = ?", (node_id,)).fetchone()
         confirmation = row[0] if row is not None and row[0] is not None else None
         if confirmation is None:
             continue
         node = nodes.get(node_id, {})
-        ws.append([_node_address(node), node.get("name", ""), confirmation])
+        addr = address_map.get(node_id, _node_address(node))
+        _append_text_row(ws, [addr, node.get("name", ""), confirmation])
 
 
 def _write_custom_fields_sheet(
@@ -314,11 +360,13 @@ def _write_custom_fields_sheet(
     nodes: dict[str, dict[str, Any]],
     visible_ids: set[str],
     report_order: list[str] | None = None,
+    states: dict[str, NodeDateState] | None = None,
 ) -> None:
     """Custom fields sheet per §7.2 (отдельный лист)."""
     ws = wb.create_sheet(title="Пользовательские поля")
-    ws.append(["Узел", "Мероприятие", "Поле", "Тип", "Значение"])
+    _append_text_row(ws, ["Узел", "Мероприятие", "Поле", "Тип", "Значение"])
     ids = report_order if report_order else sorted(visible_ids)
+    address_map = _node_address_map(nodes, states) if states else {}
     for node_id in ids:
         field_rows = conn.execute(
             "SELECT field_name, field_type, value FROM custom_fields "
@@ -327,16 +375,20 @@ def _write_custom_fields_sheet(
         ).fetchall()
         node = nodes.get(node_id, {})
         for field_name, field_type, value in field_rows:
-            ws.append([_node_address(node), node.get("name", ""), field_name, field_type, value])
+            addr = address_map.get(node_id, _node_address(node))
+            _append_text_row(ws, [addr, node.get("name", ""), field_name, field_type, value])
 
 
-def _setup_print(ws: Any) -> None:
+def _setup_print(ws: Any, *, preserve_layout: bool = False) -> None:
+    """Print setup; fitToPage always, widths/alignment only without template (R7)."""
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = True
     ws.page_setup.fitToHeight = False
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.print_title_rows = "1:3"
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    if preserve_layout:
+        return
     for col_letter, width in COLUMN_WIDTHS.items():
         ws.column_dimensions[col_letter].width = width
     for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=6):
@@ -373,8 +425,11 @@ def build_report(
 
     _, states = load_graph(conn)
 
+    nodes = _node_payloads(conn, states, set())
+
     if all_objects:
-        roots = sorted(node_id for node_id, state in states.items() if state.parent_id is None)
+        root_ids = [node_id for node_id, state in states.items() if state.parent_id is None]
+        roots = sorted(root_ids, key=lambda rid: _sibling_sort_key(nodes.get(rid), rid))
     else:
         assert object_id is not None
         if object_id not in states:
@@ -398,8 +453,6 @@ def build_report(
         header_title = _OBJECT_TITLE.format(object_name)
 
     _write_header(ws, title=header_title, today=today, template_path=template_path)
-
-    nodes = _node_payloads(conn, states, set())
 
     row_idx = 4
     # Collect all visible IDs per root for report order and sheet writing
@@ -440,10 +493,24 @@ def build_report(
 
     # One confirmation and one custom_fields sheet per book, rows in report order
     all_visible_ids: set[str] = set(all_visible_ordered)
-    _write_confirmation_sheet(wb, conn, nodes, all_visible_ids, report_order=all_visible_ordered)
-    _write_custom_fields_sheet(wb, conn, nodes, all_visible_ids, report_order=all_visible_ordered)
+    _write_confirmation_sheet(
+        wb,
+        conn,
+        nodes,
+        all_visible_ids,
+        report_order=all_visible_ordered,
+        states=states,
+    )
+    _write_custom_fields_sheet(
+        wb,
+        conn,
+        nodes,
+        all_visible_ids,
+        report_order=all_visible_ordered,
+        states=states,
+    )
 
-    _setup_print(ws)
+    _setup_print(ws, preserve_layout=template_path is not None)
     return wb
 
 
