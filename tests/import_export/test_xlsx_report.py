@@ -850,4 +850,5 @@ def test_f9_done_row_fill_and_executed_marker(db_conn: sqlite3.Connection) -> No
     )
 
     # With traffic_light on done stage, E cell should have 'исполнен' marker
-    assert done_fmt is not None and "исполнен" in done_fmt, f"Expected 'исполнен' in number_format, got: {done_fmt}"
+    assert done_fmt is not None, "done_fmt should not be None"
+    assert "исполнен" in done_fmt, "expected 'исполнен' marker"
