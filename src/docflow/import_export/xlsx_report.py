@@ -457,7 +457,6 @@ def build_report(
     row_idx = 4
     # Collect all visible IDs per root for report order and sheet writing
     per_root_order: dict[str, list[str]] = {}
-    all_visible_ordered: list[str] = []
     for root in roots:
         root_state = states[root]
         root_node = nodes.get(root, {"name": root})
@@ -471,7 +470,6 @@ def build_report(
         visible_ids = _collect_visible_ids(states, root_id=root, hide_done=hide_done)
         ordered = _order_tree(root, states, visible_ids, nodes)
         per_root_order[root] = ordered
-        all_visible_ordered.extend(ordered)
 
         for node_id in ordered:
             state = states[node_id]
@@ -491,14 +489,20 @@ def build_report(
                 )
             row_idx += 1
 
-    # One confirmation and one custom_fields sheet per book, rows in report order
-    all_visible_ids: set[str] = set(all_visible_ordered)
+    # One confirmation and one custom_fields sheet per book, rows in report order (R8: root first)
+    sheet_order: list[str] = []
+    for root in roots:
+        if not states[root].is_excluded:
+            sheet_order.append(root)
+        sheet_order.extend(per_root_order[root])
+
+    all_visible_ids: set[str] = set(sheet_order)
     _write_confirmation_sheet(
         wb,
         conn,
         nodes,
         all_visible_ids,
-        report_order=all_visible_ordered,
+        report_order=sheet_order,
         states=states,
     )
     _write_custom_fields_sheet(
@@ -506,7 +510,7 @@ def build_report(
         conn,
         nodes,
         all_visible_ids,
-        report_order=all_visible_ordered,
+        report_order=sheet_order,
         states=states,
     )
 

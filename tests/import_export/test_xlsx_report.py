@@ -1110,6 +1110,12 @@ def test_r6_no_formula_cells_in_sheets(db_conn: sqlite3.Connection) -> None:
                     "node_type": "stage",
                     "name": "Объект",
                     "number": "5",
+                },
+                {
+                    "key": "child",
+                    "parent": "obj",
+                    "node_type": "stage",
+                    "name": "Дочерний этап",
                     "start": "2026-12-01",
                     "end": "2026-12-10",
                     "done_date": "2026-12-05",
@@ -1118,7 +1124,7 @@ def test_r6_no_formula_cells_in_sheets(db_conn: sqlite3.Connection) -> None:
             ],
             "custom_fields": [
                 {
-                    "node": "obj",
+                    "node": "child",
                     "field_name": "Поле 1",
                     "field_type": "text",
                     "value": "=2+2",
@@ -1135,6 +1141,89 @@ def test_r6_no_formula_cells_in_sheets(db_conn: sqlite3.Connection) -> None:
                 assert cell.data_type != "f", (
                     f"Formula cell found in {sheet_name} at {cell.coordinate}: {cell.value}"
                 )
+
+
+def test_t1_root_on_sheets_with_both_modes(
+    db_conn: sqlite3.Connection,
+) -> None:
+    """T1: у объекта есть подтверждение и пользовательское поле: оба есть на листах,
+    и с object_id, и с all_objects. Должен падать на 5c930edb."""
+    from docflow.import_export import import_pack
+
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "1",
+                    "start": "2026-12-01",
+                    "end": "2026-12-10",
+                    "done_date": "2026-12-05",
+                    "confirmation": "акт №1",
+                },
+            ],
+            "custom_fields": [
+                {
+                    "node": "obj",
+                    "field_name": "Поле 1",
+                    "field_type": "text",
+                    "value": "значение",
+                },
+            ],
+        },
+    )
+    obj_id = result.created_ids["nodes"]["obj"]
+
+    # Check with object_id mode
+    wb_obj = build_report(db_conn, object_id=obj_id)
+    conf_texts_obj = [
+        str(cell.value)
+        for sheet_name in wb_obj.sheetnames
+        for row in wb_obj[sheet_name].iter_rows()
+        for cell in row
+        if cell.value is not None
+    ]
+    fields_texts_obj = [
+        str(cell.value)
+        for sheet_name in wb_obj.sheetnames
+        for row in wb_obj[sheet_name].iter_rows()
+        for cell in row
+        if cell.value is not None
+    ]
+    assert any("акт №1" in text for text in conf_texts_obj), (
+        "Confirmation 'акт №1' should be on confirmation sheet with object_id"
+    )
+    assert any("значение" in text for text in fields_texts_obj), (
+        "Custom field 'значение' should be on custom fields sheet with object_id"
+    )
+
+    # Check with all_objects mode (title required)
+    wb_all = build_report(db_conn, all_objects=True, title="Сводный отчёт")
+    conf_texts_all = [
+        str(cell.value)
+        for sheet_name in wb_all.sheetnames
+        for row in wb_all[sheet_name].iter_rows()
+        for cell in row
+        if cell.value is not None
+    ]
+    fields_texts_all = [
+        str(cell.value)
+        for sheet_name in wb_all.sheetnames
+        for row in wb_all[sheet_name].iter_rows()
+        for cell in row
+        if cell.value is not None
+    ]
+    assert any("акт №1" in text for text in conf_texts_all), (
+        "Confirmation 'акт №1' should be on confirmation sheet with all_objects"
+    )
+    assert any("значение" in text for text in fields_texts_all), (
+        "Custom field 'значение' should be on custom fields sheet with all_objects"
+    )
 
 
 def test_r7_template_preserves_column_width(db_conn: sqlite3.Connection, tmp_path: Path) -> None:
