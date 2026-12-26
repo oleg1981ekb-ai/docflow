@@ -6,7 +6,7 @@ updated: 2026-12-24
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: d14af20235a5e27a4283f030d6ef14beecc6ea5d последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: 276fef3b548d13a6defbd0049b81fad99abf2b91 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
@@ -40,9 +40,10 @@ updated: 2026-12-24
 - TEST-GUARDS-2 MERGE: PR #31 влит (main 106e360d); тестов 308; покрытие 79,22 %, порог 78 %
 - CORE-TIMEDELTA-FIX: расчёт срока и знаковая разница дней вынесены в core (add_days, days_until); allowlist законов пуст
 - ARCHITECT-CHANGE: новый архитектор DeepSeek принял проект после merge CORE-TIMEDELTA-FIX (PR #32, main d14af202); ARCHITECT-ACK, DOCS-SYNC-3
+- TASK 6: XLSX-библиотека отчёта (SPEC §7.1–7.2), ADR-0007; CLI не менялся
 
 ## Next
-- TASK 6 (XLSX, без CLI) → TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
