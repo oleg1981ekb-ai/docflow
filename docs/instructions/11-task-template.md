@@ -47,3 +47,4 @@ REPORT: R-LINE-CI per docs/instructions/00-report.md
 ## HEAVY
 TASK <id>: <short> — HEAVY. §0 START (см. выше) Pre-discovery first (10-verification.md),
 then NORMAL TASK.
+PR и отчёт: в описании PR две строки (R-LINE-CI и «ALLOWED: <пути из FILES>»); перед отчётом выполнить python scripts/pr_audit.py --base origin/main --head HEAD --allowed "<FILES через запятую>": нарушений должно быть 0, итоговую строку «ИТОГ: …» привести в поле dev.

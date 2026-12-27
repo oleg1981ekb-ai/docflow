@@ -34,7 +34,7 @@ docs-sync). Ancestor FALSE = STOP, напиши, что расходится. В
 MERGE-задание: номер PR, ожидаемый head sha, ожидаемый main до merge, шаги скилла docflow-merge, без правок и тегов.
 Приёмка по порядку:
 1. git fetch; head ветки равен sha из строки; main не ушёл вперёд.
-2. git diff --name-only: только файлы из Allowed; защищённые пути не тронуты; число коммитов.
+2. Механика одной командой: python scripts/pr_audit.py --base origin/main --head origin/<ветка> --allowed "<FILES задания>" (карточка: файлы, Allowed, защищённые пути, коммиты, размер, новые функции и тесты); git diff --name-only только при сомнениях.
 3. Новые файлы читать целиком только при первом ревью; после REFINE только git diff от последнего проверенного sha.
 4. Проверочные тесты: подставь нарушение и убедись, что тест падает.
 5. ruff, format, mypy, pytest (0 skipped), gen_state --check; покрытие не ниже порога.

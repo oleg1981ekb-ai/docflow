@@ -6,7 +6,7 @@ updated: 2026-12-27
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: ccf720b0837707e05354242c48b8402032963c3e последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: d344e219ac5844b7c9f0e4555d0e6d814371eaae последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
@@ -19,11 +19,14 @@ updated: 2026-12-27
 - CORE-TIMEDELTA-FIX: расчёт срока и знаковая разница дней вынесены в core (add_days, days_until); allowlist законов пуст
 - ARCHITECT-CHANGE: новый архитектор DeepSeek принял проект после merge CORE-TIMEDELTA-FIX (PR #32, main d14af202); ARCHITECT-ACK, DOCS-SYNC-3
 - TASK 6: XLSX-библиотека отчёта (SPEC §7.1–7.2), ADR-0007; CLI не менялся
-- TASK 6 MERGE: PR #34 влил (main ccf720b0); тестов 339; покрытие 80,42 %; шесть раундов приёмки, PR на 2223 строки
+- TASK 6 MERGE: PR #34 влил (main ccf720b0); тестов 356; покрытие 81,22 %; шесть раундов приёмки, PR на 2223 строки
 - ARCHITECT-CHANGE-2: архитектором снова Claude (2026-12-27)
 - DOCS-SYNC-4: лёгкий старт (4 файла), шпаргалка архитектора, правило размера NORMAL, архив Done
+- DOCS-SYNC-4 MERGE: PR #35 влил (main d344e219); тестов 356; покрытие 81,22 %
+- PR-AUDIT: scripts/pr_audit.py (карточка PR по одному Git), строка ALLOWED в описании PR, самопроверка исполнителя перед отчётом
+
 ## Next
-- Снижение расхода токенов: PR-AUDIT → ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
+- Снижение расхода токенов: ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
