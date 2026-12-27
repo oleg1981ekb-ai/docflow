@@ -29,6 +29,7 @@ ERROR_EXIT_CODES: dict[str, int] = {
     "PROGRESS_NOT_FOUND": 3,
     "CUSTOM_FIELD_NOT_FOUND": 3,
     "PACK_EMPTY": 0,
+    "INVALID_ARGUMENT": 2,
 }
 
 

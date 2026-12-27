@@ -19,6 +19,7 @@ from .graph import (
     topological_order,
 )
 from .model import Edge, Graph, Link, Node, NodeStatus
+from .traffic_light import compute_traffic_light
 
 __all__ = [
     "CycleError",
@@ -35,6 +36,7 @@ __all__ = [
     "UnknownNodeError",
     "add_link",
     "children",
+    "compute_traffic_light",
     "expanded_edges",
     "find_cycle",
     "is_group",
