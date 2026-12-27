@@ -1,6 +1,6 @@
 ---
 owner: architect
-updated: 2026-12-22
+updated: 2026-12-27
 ---
 # TASK template
 CHAT: новый чат для каждого задания (ADR-0008 D13).
@@ -25,7 +25,7 @@ REPORT: R-LINE-CI per docs/instructions/00-report.md
 # >8 files or >400 lines → large_light: yes in R-REPORT
 ## DoD: если задача приняла архитектурное решение, ADR и HANDOFF обновлены.
 
-## NORMAL — ≤50 lines
+## NORMAL — ≤50 lines (указывать ожидаемый размер; более 600 строк кода и тестов делить на части)
 TASK <id>: <short>
 Ветка: feat/<slug>; main HEAD: <sha>; Mode: normal.
 
