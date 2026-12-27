@@ -1096,7 +1096,7 @@ def test_r5_subitem_address_in_confirmation_sheet(
 
 
 def test_r6_no_formula_cells_in_sheets(db_conn: sqlite3.Connection) -> None:
-    """R6: "=2+2" в подтверждении и поле; нет ячеек data_type "f"."""
+    """R6/T2: "=2+2" на дочернем этапе — на листах как текст, нет ячеек data_type "f"."""
     from docflow.import_export import import_pack
 
     result = import_pack(
@@ -1141,6 +1141,15 @@ def test_r6_no_formula_cells_in_sheets(db_conn: sqlite3.Connection) -> None:
                 assert cell.data_type != "f", (
                     f"Formula cell found in {sheet_name} at {cell.coordinate}: {cell.value}"
                 )
+    # T2: значения "=2+2" есть на листах именно как текст (data_type "s")
+    conf_ws = wb["Подтверждения"]
+    conf_values = [cell for row2 in conf_ws.iter_rows() for cell in row2 if cell.value == "=2+2"]
+    assert conf_values, "Confirmation '=2+2' must be present on the confirmation sheet"
+    assert all(cell.data_type == "s" for cell in conf_values)
+    fields_ws = wb["Пользовательские поля"]
+    field_values = [cell for row2 in fields_ws.iter_rows() for cell in row2 if cell.value == "=2+2"]
+    assert field_values, "Custom field '=2+2' must be present on the custom fields sheet"
+    assert all(cell.data_type == "s" for cell in field_values)
 
 
 def test_t1_root_on_sheets_with_both_modes(
