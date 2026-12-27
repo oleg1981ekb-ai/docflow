@@ -8,9 +8,9 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 276fef3b548d13a6defbd0049b81fad99abf2b91
+- main (точка сверки): ccf720b0837707e05354242c48b8402032963c3e
 - Next:
-  - TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+  - Снижение расхода токенов: PR-AUDIT → ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## ADR
@@ -28,9 +28,9 @@
 ## Инструкции (docs/instructions)
 - 00-report.md: updated 2026-12-19
 - 10-verification.md: updated 2026-12-17
-- 11-task-template.md: updated 2026-12-22
-- 12-token-economy.md: updated 2026-12-23
-- 13-architect.md: updated 2026-12-24
+- 11-task-template.md: updated 2026-12-27
+- 12-token-economy.md: updated 2026-12-27
+- 13-architect.md: updated 2026-12-27
 - 14-process.md: updated 2026-12-22
 - 15-repo-settings.md: updated 2026-12-24
 - 16-rehearsal.md: updated 2026-12-22

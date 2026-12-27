@@ -1,49 +1,29 @@
 ---
 owner: architect
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 # HANDOFF — docflow
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: 276fef3b548d13a6defbd0049b81fad99abf2b91 последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: ccf720b0837707e05354242c48b8402032963c3e последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
 
 ## Done (last)
-- TASK 5: CLI — Typer + Questionary (SPEC §9)
-- TASK 5 MERGE + 5-MERGE-FIX2: tag t12-cli → d603cf04
-- TASK 6.5: подготовка передачи архитектору Claude (PR #12, feat/claude-architect)
-- PR #12 (feat/claude-architect): документы для архитектора Claude
-- REPORT-LEAN: R-LINE, diff-only review, standard task start (docs/instructions/00-report.md, 11-task-template.md, 12-token-economy.md, 13-architect.md)
-- CI-ACTIONS: GitHub Actions workflow + R-LINE-CI default, docs updated (00-report, 10-verification, 11-task-template, 12-token-economy, 13-architect, HANDOFF)
-- DOCS-PROCESS: approved AGENTS.md, document process, PR template
-- SKILLS-PACK: скиллы docflow-start, docflow-merge, docflow-full-report (.kilo и .claude), фикс «R» в PR-шаблоне
-- AGENTS-SKILLS-LINE: ссылка на скиллы docflow-start, docflow-merge, docflow-full-report в AGENTS.md (§Инструкции)
-- ARCHITECT-ONBOARDING: ADR-0008, 14-process.md, 15-repo-settings.md, стартовый промпт в 13-architect.md, очередь и frontmatter HANDOFF
-- CLAUDE-AGENTS-POINTERS: CLAUDE.md стал указателем на 13-architect.md; ссылки на 14-process.md и 15-repo-settings.md в AGENTS.md; порядок чтения в 13-architect.md
-- ONBOARDING-PACK: scripts/gen_state.py, docs/STATE.md (генерируется), тест свежести, раздел про STATE в 14-process.md
-- AGENTS-PROCESS-LINE: в AGENTS.md усилены правила merge/тегов (только по заданию MERGE с head sha) и формата отчёта (только строка R-LINE-CI)
-- ONBOARDING-PACK MERGE: PR #23 влит (head cb57778, ci success), tag t14-onboarding-pack → main (916a7477); тестов 283
-- STATUS-SYNC: фактические настройки main получены через gh api, внесены в 15-repo-settings.md
-- DOCS-SYNC-1: HANDOFF State, правило смены чата (ADR-0008 D13, 14-process.md, 11-task-template.md), 15-repo-settings.md
-- ONBOARDING-REHEARSAL: пройдена 2026-12-22 (Claude Code в чистом клоне и новый чат Kilo); 5 пробелов исправлены в REHEARSAL-FIXES (16-rehearsal.md); сверка DeepWiki отложена
-- TEST-GUARDS-1: тесты законов AGENTS.md, проверка документов, запрет skipped (tests/conftest.py), .pre-commit-config.yaml
-- TEST-GUARDS-1 MERGE: PR #27 влит (main 81439d39); тестов 294; два исключения timedelta в allowlist (serializers.py:5 и :215), исправляет CORE-TIMEDELTA-FIX
-- DOCS-SYNC-2: 12-token-economy.md обновлён, 17-owner-agreement.md, чек-лист отклонений исполнителя в 13-architect.md, журнал согласий владельца
-- DOCS-SYNC-2 MERGE: PR #28 влит (main 4dace328); тестов 294
-- ARCHITECT-FACTS: docs/instructions/18-architect-facts.md (ACK для архитектора без доступа к git), раздел в 13-architect.md
-- TEST-GUARDS-1B: починены вакуумные проверки законов (ROOT, цикл *.sql, тесты на подставленном нарушении), убрана лазейка DOCFLOW_ALLOW_SKIP
+Ранее выполненное: docs/HANDOFF-ARCHIVE.md.
 - TEST-GUARDS-1B MERGE: PR #30 влит (main 0328e33d); тестов 305
 - TEST-GUARDS-2: pytest-cov в dev, порог покрытия 78 % и --tb=short в CI (pyproject.toml и ci.yml с согласия владельца, 2026-12-22)
 - TEST-GUARDS-2 MERGE: PR #31 влит (main 106e360d); тестов 308; покрытие 79,22 %, порог 78 %
 - CORE-TIMEDELTA-FIX: расчёт срока и знаковая разница дней вынесены в core (add_days, days_until); allowlist законов пуст
 - ARCHITECT-CHANGE: новый архитектор DeepSeek принял проект после merge CORE-TIMEDELTA-FIX (PR #32, main d14af202); ARCHITECT-ACK, DOCS-SYNC-3
 - TASK 6: XLSX-библиотека отчёта (SPEC §7.1–7.2), ADR-0007; CLI не менялся
-
+- TASK 6 MERGE: PR #34 влил (main ccf720b0); тестов 339; покрытие 80,42 %; шесть раундов приёмки, PR на 2223 строки
+- ARCHITECT-CHANGE-2: архитектором снова Claude (2026-12-27)
+- DOCS-SYNC-4: лёгкий старт (4 файла), шпаргалка архитектора, правило размера NORMAL, архив Done
 ## Next
-- TASK 6.1 (export по §9, init --template, правка двух тестов, LibreOffice) → v1.0.0
+- Снижение расхода токенов: PR-AUDIT → ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
@@ -60,6 +40,7 @@ updated: 2026-12-24
 - 2026-12-23: CORE-TIMEDELTA-FIX перед TASK 6; обновление 12-token-economy.md и 17-owner-agreement.md; смена чата архитектора после merge DOCS-SYNC-2
 - 2026-12-23: блок ARCHITECT-FACTS (ACK без доступа к git) отдельным документным PR перед сменой архитектора
 - 2026-12-24: смена архитектора на DeepSeek после merge CORE-TIMEDELTA-FIX, перед TASK 6, с контролем первых приёмок
+- 2026-12-27: план снижения расхода токенов (сжатие памяти проекта, лёгкий старт, PR-AUDIT, ветка meta, ревьюер PR, RTK у Kilo на пробу, TASK 6.1 по частям); архитектором снова Claude
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.
@@ -83,6 +64,7 @@ updated: 2026-12-24
 - окружение исполнителя: python вне PATH, использовать .venv/bin/python (3.15.2, mypy 2.4.1, ruff 0.17.4, pytest 9.2.0); версию Python в CI смотреть в .github/workflows/ci.yml
 - merge и теги только отдельным заданием MERGE с ожидаемым head sha (ADR-0008 D6); PR #23 влит с аккаунта владельца на зелёном head cb57778, тег поставлен минутой позже вне процесса; проверено задним числом
 - отчёт исполнителя: последнее сообщение только одна строка R-LINE-CI, без сводок и блоков кода
+- размер NORMAL-задания: более 600 строк делить (TASK 6 дал PR на 2223 строки и шесть раундов приёмки)
 
 ## Verify before work
 1. git branch --show-current  # main (или feat/* для своей задачи)
