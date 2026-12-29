@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import pathlib
+import re
 import subprocess
 import sys
 
 REPO_ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT_PATH: pathlib.Path = REPO_ROOT / "scripts" / "pr_audit.py"
-AGENTS_LINE: str = "Без согласия владельца не менять: AGENTS.md, CLAUDE.md\n"
+AGENTS_LINE: str = (
+    "Без согласия владельца не менять: AGENTS.md, CLAUDE.md, docs/SPEC.md, README.md, "
+    "pyproject.toml, .gitignore.\n"
+)
 
 
 def _make_git_repo(root: pathlib.Path) -> pathlib.Path:
@@ -132,6 +136,15 @@ class TestProtectedPaths:
         assert proc.returncode == 0
         assert "Защищённый путь, затронут (разрешён): AGENTS.md" in proc.stdout
 
+    def test_protected_gitignore_trailing_dot(self, tmp_path: pathlib.Path) -> None:
+        root = _make_git_repo(tmp_path)
+        base = _commit(root, "base")
+        (root / ".gitignore").write_text("*.pyc\n")
+        _commit(root, "head")
+        proc = _run(root, "--base", base, "--head", "HEAD", "--allowed", "docs/")
+        assert proc.returncode == 1
+        assert "Защищённый путь вне Allowed: .gitignore" in proc.stdout
+
 
 class TestWarnings:
     def test_two_commits_warning(self, tmp_path: pathlib.Path) -> None:
@@ -232,3 +245,44 @@ class TestExitCodes:
         p1 = _run(root, "--base", base, "--head", head, "--allowed", "a.py")
         p2 = _run(root, "--base", base, "--head", head, "--allowed", "a.py")
         assert p1.stdout == p2.stdout
+
+
+class TestCommitLimit:
+    def test_twelve_commits_with_rest(self, tmp_path: pathlib.Path) -> None:
+        root = _make_git_repo(tmp_path)
+        base = _commit(root, "base")
+        for i in range(12):
+            (root / f"f{i}.txt").write_text(f"{i}\n")
+            _commit(root, f"c{i}")
+        proc = _run(root, "--base", base, "--head", "HEAD")
+        assert proc.returncode == 0
+        assert "12 коммитов (первые 10):" in proc.stdout
+        assert "… ещё 2" in proc.stdout
+
+    def test_card_limit_many_files(self, tmp_path: pathlib.Path) -> None:
+        root = _make_git_repo(tmp_path)
+        base = _commit(root, "base")
+        (root / "d").mkdir()
+        for i in range(45):
+            (root / "d" / f"f{i}.txt").write_text("x\n")
+        _commit(root, "head")
+        proc = _run(root, "--base", base, "--head", "HEAD", "--allowed", "d/")
+        assert proc.returncode == 0
+        assert len(proc.stdout.splitlines()) <= 60
+        assert "… ещё" in proc.stdout
+
+
+class TestCardHeader:
+    def test_header_short_sha_for_branch_ref(self, tmp_path: pathlib.Path) -> None:
+        root = _make_git_repo(tmp_path)
+        base = _commit(root, "base")
+        subprocess.run(["git", "branch", "-m", "work"], cwd=root, capture_output=True, check=True)
+        subprocess.run(["git", "branch", "main", base], cwd=root, capture_output=True, check=True)
+        (root / "a.py").write_text("x = 1\n")
+        head = _commit(root, "head")
+        proc = _run(root, "--base", "main", "--head", head, "--allowed", "a.py")
+        lines = proc.stdout.splitlines()
+        header = lines[1]
+        assert re.fullmatch(r"PR-AUDIT: [0-9a-f]{7}\.\.[0-9a-f]{7}", header)
+        assert "main.." not in header
+        assert "/.." not in header
