@@ -1,12 +1,12 @@
 ---
 owner: architect
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 # HANDOFF — docflow
 
 ## State
 - Repo: /Users/test/code/docflow
-- main: d344e219ac5844b7c9f0e4555d0e6d814371eaae последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
+- main: 60ce52272d757b1dcad507f7597fce7c4d61501d последняя точка сверки HANDOFF с реальностью, обновляется только на границе этапа
 - Tag: t14-onboarding-pack → 916a7477 (annotated)
 - SPEC sha256: 0dcef8aa6c7a9606 (docs/SPEC.md, не менялся)
 - worktree: clean
@@ -25,10 +25,12 @@ updated: 2026-12-27
 - DOCS-SYNC-4 MERGE: PR #35 влит (main d344e219); тестов 356; покрытие 81,22 %
 - PR-AUDIT: scripts/pr_audit.py (карточка PR по одному Git), строка ALLOWED в описании PR, самопроверка исполнителя перед отчётом
 - PR-AUDIT-FIX: исправлены разбор защищённых путей (точка после .gitignore), счёт коммитов, шапка карточки; замечания принял ревьюер Muse Ember (пилот)
+- PR-AUDIT-FIX MERGE: PR #37 влит (main 60ce5227); тестов 378; баг защиты .gitignore, найденный ревьюером, закрыт
+- REVIEWER-DOC: docs/instructions/19-reviewer.md; ревьюер OpenCode (Muse Ember 1.1 Free) основной и единственный в MVP, запасной вне MVP; пилот A, B, C пройден
 
 ## Next
-- Снижение расхода токенов: ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
-- Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
+- TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
+- Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); запасной ревьюер (вне MVP); RTK у Kilo на пробу; DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
 - Только пути из раздела Allowed текущего TASK; постоянного списка в HANDOFF нет.
@@ -45,6 +47,7 @@ updated: 2026-12-27
 - 2026-12-23: блок ARCHITECT-FACTS (ACK без доступа к git) отдельным документным PR перед сменой архитектора
 - 2026-12-24: смена архитектора на DeepSeek после merge CORE-TIMEDELTA-FIX, перед TASK 6, с контролем первых приёмок
 - 2026-12-27: план снижения расхода токенов (сжатие памяти проекта, лёгкий старт, PR-AUDIT, ветка meta, ревьюер PR, RTK у Kilo на пробу, TASK 6.1 по частям); архитектором снова Claude
+- 2026-12-29: ревьюер OpenCode на Muse Ember основной и единственный в MVP, запасной вне MVP; ветка meta со статусом пропущена как избыточная
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.
