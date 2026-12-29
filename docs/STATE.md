@@ -8,10 +8,10 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): d344e219ac5844b7c9f0e4555d0e6d814371eaae
+- main (точка сверки): 60ce52272d757b1dcad507f7597fce7c4d61501d
 - Next:
-  - Снижение расхода токенов: ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
-  - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
+  - TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
+  - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); запасной ревьюер (вне MVP); RTK у Kilo на пробу; DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## ADR
 | № | Название | Статус | Дата |
@@ -30,13 +30,14 @@
 - 10-verification.md: updated 2026-12-17
 - 11-task-template.md: updated 2026-12-27
 - 12-token-economy.md: updated 2026-12-27
-- 13-architect.md: updated 2026-12-27
-- 14-process.md: updated 2026-12-27
+- 13-architect.md: updated 2026-12-29
+- 14-process.md: updated 2026-12-29
 - 15-repo-settings.md: updated 2026-12-24
 - 16-rehearsal.md: updated 2026-12-22
 - 17-owner-agreement.md: updated 2026-12-23
 - 18-architect-facts.md: updated 2026-12-23
-- README.md: updated 2026-12-23
+- 19-reviewer.md: updated 2026-12-29
+- README.md: updated 2026-12-29
 
 ## Скиллы (.kilo/skills и .claude/skills)
 - docflow-full-report: копии идентичны: да
