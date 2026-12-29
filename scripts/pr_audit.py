@@ -26,7 +26,7 @@ def _commits(base: str, head: str) -> list[str]:
     rc, out, err = _git(["log", "--format=%h %s", f"{base}..{head}"])
     if rc != 0:
         return []
-    return [x for x in out.splitlines() if x.strip()][:MAX_COMMITS]
+    return [x for x in out.splitlines() if x.strip()]
 
 
 def _numstat(base: str, head: str) -> dict[str, tuple[int, int]]:
@@ -100,7 +100,7 @@ def _protected_paths(head: str) -> list[str] | None:
         if "Без согласия владельца не менять:" in line:
             m = re.search(r"не менять:\s*(.+)", line)
             if m:
-                return [p.strip() for p in m.group(1).split(",") if p.strip()]
+                return [p for p in (i.strip().rstrip(".") for i in m.group(1).split(",")) if p]
             return []
     return None
 
@@ -130,6 +130,13 @@ def _ast_names(content: str) -> set[str] | None:
     return names
 
 
+def _short_ref(ref: str) -> str:
+    rc, out, err = _git(["rev-parse", "--short=7", ref])
+    if rc != 0:
+        return ref[:7]
+    return out.strip()
+
+
 def _main(
     base: str,
     head: str,
@@ -142,7 +149,7 @@ def _main(
     warnings = 0
 
     lines.append("<!-- pr-audit -->")
-    lines.append(f"PR-AUDIT: {base[:7]}..{head[:7]}")
+    lines.append(f"PR-AUDIT: {_short_ref(base)}..{_short_ref(head)}")
 
     commits = _commits(base, head)
     commit_count = len(commits)

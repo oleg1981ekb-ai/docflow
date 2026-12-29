@@ -19,11 +19,12 @@ updated: 2026-12-27
 - CORE-TIMEDELTA-FIX: расчёт срока и знаковая разница дней вынесены в core (add_days, days_until); allowlist законов пуст
 - ARCHITECT-CHANGE: новый архитектор DeepSeek принял проект после merge CORE-TIMEDELTA-FIX (PR #32, main d14af202); ARCHITECT-ACK, DOCS-SYNC-3
 - TASK 6: XLSX-библиотека отчёта (SPEC §7.1–7.2), ADR-0007; CLI не менялся
-- TASK 6 MERGE: PR #34 влил (main ccf720b0); тестов 356; покрытие 81,22 %; шесть раундов приёмки, PR на 2223 строки
+- TASK 6 MERGE: PR #34 влит (main ccf720b0); тестов 356; покрытие 81,22 %; шесть раундов приёмки, PR на 2223 строки
 - ARCHITECT-CHANGE-2: архитектором снова Claude (2026-12-27)
 - DOCS-SYNC-4: лёгкий старт (4 файла), шпаргалка архитектора, правило размера NORMAL, архив Done
-- DOCS-SYNC-4 MERGE: PR #35 влил (main d344e219); тестов 356; покрытие 81,22 %
+- DOCS-SYNC-4 MERGE: PR #35 влит (main d344e219); тестов 356; покрытие 81,22 %
 - PR-AUDIT: scripts/pr_audit.py (карточка PR по одному Git), строка ALLOWED в описании PR, самопроверка исполнителя перед отчётом
+- PR-AUDIT-FIX: исправлены разбор защищённых путей (точка после .gitignore), счёт коммитов, шапка карточки; замечания принял ревьюер Muse Ember (пилот)
 
 ## Next
 - Снижение расхода токенов: ветка meta со статусом → ревьюер PR на второй модели (RTK у Kilo по желанию), затем TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
