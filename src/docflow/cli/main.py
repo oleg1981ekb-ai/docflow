@@ -6,7 +6,7 @@ import typer
 
 from docflow import __version__
 from docflow.cli.due_cmd import due
-from docflow.cli.export_cmd import app as export_app
+from docflow.cli.export_cmd import export, export_json
 from docflow.cli.field_cmd import app as field_app
 from docflow.cli.find_cmd import find
 from docflow.cli.history_cmd import history
@@ -45,11 +45,12 @@ app.add_typer(link_app, name="link")
 app.add_typer(log_app, name="log")
 app.add_typer(field_app, name="field")
 app.add_typer(import_app, name="import")
-app.add_typer(export_app, name="export")
 
-# Top-level commands: show, find, due, history, undo
+# Top-level commands: show, find, due, history, undo, export, export-json
 app.command()(show)
 app.command()(find)
 app.command()(due)
 app.command()(history)
 app.command()(undo)
+app.command()(export)
+app.command()(export_json)

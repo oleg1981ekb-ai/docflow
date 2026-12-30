@@ -103,11 +103,23 @@ def test_import_subcommands() -> None:
 
 
 def test_export_subcommands() -> None:
-    """Test export subcommands."""
+    """Test export top-level command."""
     runner = CliRunner()
-    result = runner.invoke(app, ["export", "--help"])
+    result = runner.invoke(
+        app,
+        ["--help"],
+        env={"COLUMNS": "200"},
+    )
     assert result.exit_code == 0
     assert "export-json" in result.output
+    result = runner.invoke(
+        app,
+        ["export", "--help"],
+        env={"COLUMNS": "200"},
+    )
+    assert result.exit_code == 0
+    assert "--object" in result.output
+    assert "--all" in result.output
 
 
 def test_undo_subcommands() -> None:

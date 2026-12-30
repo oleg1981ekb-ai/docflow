@@ -359,7 +359,8 @@ WRITE_COMMANDS: set[str] = {
     "field.set",
     "field.delete",
     "import.import_json",
-    "export.export_json",
+    "export_json",
+    "export",
     "log.add",
 }
 
