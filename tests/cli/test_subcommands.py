@@ -1,5 +1,7 @@
 """Тесты для объектов: проверка подкоманд."""
 
+import re
+
 from typer.testing import CliRunner
 
 from docflow.cli.main import app
@@ -103,11 +105,24 @@ def test_import_subcommands() -> None:
 
 
 def test_export_subcommands() -> None:
-    """Test export subcommands."""
+    """Test export top-level command."""
     runner = CliRunner()
-    result = runner.invoke(app, ["export", "--help"])
+    result = runner.invoke(
+        app,
+        ["--help"],
+        env={"COLUMNS": "200"},
+    )
     assert result.exit_code == 0
     assert "export-json" in result.output
+    result = runner.invoke(
+        app,
+        ["export", "--help"],
+        env={"COLUMNS": "200"},
+    )
+    assert result.exit_code == 0
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "--object" in output
+    assert "--all" in output
 
 
 def test_undo_subcommands() -> None:
