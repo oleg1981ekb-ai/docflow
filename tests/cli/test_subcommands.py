@@ -1,6 +1,7 @@
 """Тесты для объектов: проверка подкоманд."""
 
-from click import unstyle
+import re
+
 from typer.testing import CliRunner
 
 from docflow.cli.main import app
@@ -119,8 +120,9 @@ def test_export_subcommands() -> None:
         env={"COLUMNS": "200"},
     )
     assert result.exit_code == 0
-    assert "--object" in unstyle(result.output)
-    assert "--all" in unstyle(result.output)
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "--object" in output
+    assert "--all" in output
 
 
 def test_undo_subcommands() -> None:
