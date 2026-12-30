@@ -28,9 +28,13 @@ updated: 2026-12-30
 - PR-AUDIT-FIX MERGE: PR #37 влит (main 60ce5227); тестов 378; баг защиты .gitignore, найденный ревьюером, закрыт
 - REVIEWER-DOC: docs/instructions/19-reviewer.md; ревьюер OpenCode (Muse Ember 1.1 Free) основной и единственный в MVP, запасной вне MVP; пилот A, B, C пройден
 - DOCS-LIMITS: лимит вывода 20 строк и правило деления в AGENTS.md; стоп после двух раундов REFINE; ESCALATE у ревьюера
+- TASK 6.1a: команда export (XLSX), export-json перенесён на верхний уровень; PR #40 влит (main 69e77587)
+- DOCS-SPLIT: правила дробления и приёмки текстов в 13-architect.md
 
 ## Next
-- TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
+- TASK 6.1b: порядок номеров в show, find, link list (SPEC §7.2)
+- TASK 6.1c: init --template и шаблон в export
+- TASK 6.1d: проверка в LibreOffice, тег v1.0.0
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); запасной ревьюер (вне MVP); RTK у Kilo на пробу; DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
 
 ## Allowed
@@ -68,7 +72,7 @@ updated: 2026-12-30
 - ruff format вне ревью — требует approve в PR; commit d603cf0 (style) сделан вне
   ревью без merge-gate; не повторять без approve (Known deviation, TASK 6)
 - mypy: 0 ошибок (chore закрыт в PR #16; проверено 2026-12-22 в .venv исполнителя и в CI); прежние «8 ошибок» в окружении исполнителя не воспроизводятся, причина не установлена
-- export сейчас = группа с export-json, ID вместо номера
+- тесты справки CLI: в CI вывод цветной, ANSI убирать через re; click не импортировать (не ставится вместе с typer)
 - системный промпт Kilo ограничивает ответ четырьмя строками, поэтому форма отчёта — одна строка
 - окружение исполнителя: python вне PATH, использовать .venv/bin/python (3.15.2, mypy 2.4.1, ruff 0.17.4, pytest 9.2.0); версию Python в CI смотреть в .github/workflows/ci.yml
 - merge и теги только отдельным заданием MERGE с ожидаемым head sha (ADR-0008 D6); PR #23 влит с аккаунта владельца на зелёном head cb57778, тег поставлен минутой позже вне процесса; проверено задним числом
