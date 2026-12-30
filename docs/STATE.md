@@ -27,16 +27,16 @@
 
 ## Инструкции (docs/instructions)
 - 00-report.md: updated 2026-12-19
-- 10-verification.md: updated 2026-12-17
+- 10-verification.md: updated 2026-12-30
 - 11-task-template.md: updated 2026-12-27
-- 12-token-economy.md: updated 2026-12-27
-- 13-architect.md: updated 2026-12-29
+- 12-token-economy.md: updated 2026-12-30
+- 13-architect.md: updated 2026-12-30
 - 14-process.md: updated 2026-12-29
 - 15-repo-settings.md: updated 2026-12-24
 - 16-rehearsal.md: updated 2026-12-22
 - 17-owner-agreement.md: updated 2026-12-23
 - 18-architect-facts.md: updated 2026-12-23
-- 19-reviewer.md: updated 2026-12-29
+- 19-reviewer.md: updated 2026-12-30
 - README.md: updated 2026-12-29
 
 ## Скиллы (.kilo/skills и .claude/skills)

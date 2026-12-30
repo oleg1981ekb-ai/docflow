@@ -1,11 +1,11 @@
 ---
 owner: architect
-updated: 2026-12-17
+updated: 2026-12-30
 ---
 # Verification tiers
 ## Tier LIGHT — docs-only, без кода/DDL
-Applies when: only .md/.txt/.yml/.rst; no src/**, tests/**, DDL, migrations, API changes. File count unlimited.
-Soft signal: >8 files or >400 lines → add `large_light: yes` to R-REPORT for reviewer attention.
+Applies when: only .md/.txt/.yml/.rst; no src/**, tests/**, DDL, migrations, API changes. At most 8 files, otherwise split the task (AGENTS.md).
+Soft signal: >400 lines → add `large_light: yes` to R-REPORT for reviewer attention.
 
 Verify:
   PYTHONDONTWRITEBYTECODE=1 .venv/bin/pytest -q -p no:cacheprovider | tail -1

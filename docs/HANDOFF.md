@@ -1,6 +1,6 @@
 ---
 owner: architect
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # HANDOFF — docflow
 
@@ -27,6 +27,7 @@ updated: 2026-12-29
 - PR-AUDIT-FIX: исправлены разбор защищённых путей (точка после .gitignore), счёт коммитов, шапка карточки; замечания принял ревьюер Muse Ember (пилот)
 - PR-AUDIT-FIX MERGE: PR #37 влит (main 60ce5227); тестов 378; баг защиты .gitignore, найденный ревьюером, закрыт
 - REVIEWER-DOC: docs/instructions/19-reviewer.md; ревьюер OpenCode (Muse Ember 1.1 Free) основной и единственный в MVP, запасной вне MVP; пилот A, B, C пройден
+- DOCS-LIMITS: лимит вывода 20 строк и правило деления в AGENTS.md; стоп после двух раундов REFINE; ESCALATE у ревьюера
 
 ## Next
 - TASK 6.1 по частям (export и порядок подпунктов; init --template; проверка в LibreOffice и v1.0.0)
@@ -48,6 +49,7 @@ updated: 2026-12-29
 - 2026-12-24: смена архитектора на DeepSeek после merge CORE-TIMEDELTA-FIX, перед TASK 6, с контролем первых приёмок
 - 2026-12-27: план снижения расхода токенов (сжатие памяти проекта, лёгкий старт, PR-AUDIT, ветка meta, ревьюер PR, RTK у Kilo на пробу, TASK 6.1 по частям); архитектором снова Claude
 - 2026-12-29: ревьюер OpenCode на Muse Ember основной и единственный в MVP, запасной вне MVP; ветка meta со статусом пропущена как избыточная
+- 2026-12-30: две строки в AGENTS.md (лимит вывода команд, деление заданий), DOCS-LIMITS
 
 ## Open decisions
 - D-1: контракт export (XLSX) — разрешено; смотри ADR-0006.
