@@ -212,6 +212,21 @@ def _write_header(
         date_cell.number_format = DATE_FORMAT
 
 
+def _prepare_template(wb: Workbook) -> Any:
+    ws = wb.active
+    for sheet in tuple(wb.worksheets):
+        if sheet is not ws:
+            wb.remove(sheet)
+    ws.sheet_state = "visible"
+    if ws.max_row >= 4:
+        ws.delete_rows(4, ws.max_row - 3)
+    for dimension in ws.row_dimensions.values():
+        dimension.hidden = False
+    for dimension in ws.column_dimensions.values():
+        dimension.hidden = False
+    return ws
+
+
 def _write_object_row(ws: Any, row_idx: int, name: str, number: str = "") -> None:
     """Object row: merged B–F, bold, filled."""
     _set_text_cell(ws, row_idx, 1, number or "")
@@ -431,7 +446,7 @@ def build_report(
 
     if template_path is not None:
         wb = load_workbook(template_path)
-        ws = wb.active
+        ws = _prepare_template(wb)
     else:
         wb = Workbook()
         ws = wb.active

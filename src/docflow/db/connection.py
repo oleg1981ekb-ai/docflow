@@ -17,6 +17,11 @@ def default_db_path() -> Path:
     return data_dir / "docflow" / "docflow.db"
 
 
+def default_template_path() -> Path:
+    """Вернуть путь к сохранённому шаблону отчёта."""
+    return default_db_path().with_name("template.xlsx")
+
+
 def open_db(path: Path | None = None) -> sqlite3.Connection:
     """Открыть базу и включить проверку внешних ключей."""
     db_path = path if path is not None else default_db_path()

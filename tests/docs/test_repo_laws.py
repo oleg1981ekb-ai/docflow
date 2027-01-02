@@ -361,6 +361,7 @@ WRITE_COMMANDS: set[str] = {
     "import.import_json",
     "export_json",
     "export",
+    "init",
     "log.add",
 }
 
