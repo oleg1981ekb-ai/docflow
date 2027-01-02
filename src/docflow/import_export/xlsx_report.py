@@ -1,6 +1,5 @@
 """XLSX report builder and writer per SPEC §7.1–7.2 and ADR-0006/0007."""
 
-import re
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -10,6 +9,7 @@ from openpyxl import Workbook, load_workbook  # type: ignore[import-untyped]
 from openpyxl.styles import Alignment, Font, PatternFill  # type: ignore[import-untyped]
 
 from docflow.core.date_engine import NodeDateState
+from docflow.core.ordering import sibling_sort_key
 from docflow.core.traffic_light import compute_traffic_light
 from docflow.operations.graph_loader import load_graph
 
@@ -50,18 +50,11 @@ WRAP_COLUMNS: tuple[int, ...] = (2, 3, 6)
 
 
 def _sibling_sort_key(node: dict[str, Any] | None, node_id: str) -> tuple[Any, ...]:
-    """Sort key for siblings: numeric number first, else (sort_order, created_at, id)."""
-    if node is not None:
-        number = node.get("number")
-        if number is not None:
-            text = str(number).strip()
-            if text:
-                components = re.split(r"[.#]", text)
-                if components and all(component.isdigit() for component in components):
-                    return (0, tuple(int(part) for part in components))
+    """Sort key for siblings using the canonical core ordering key."""
     sort_order = node.get("sort_order", 0) if node is not None else 0
     created_at = node.get("created_at", "") if node is not None else ""
-    return (1, (int(sort_order), str(created_at), node_id))
+    number = node.get("number") if node is not None else None
+    return sibling_sort_key(number, int(sort_order), str(created_at), node_id)
 
 
 def _order_tree(

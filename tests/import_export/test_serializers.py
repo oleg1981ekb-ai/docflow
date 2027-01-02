@@ -223,3 +223,83 @@ def test_js7_read_serializers_return_explicit_missing_input_errors(
         serializer(db_conn, *args)
 
     assert error.value.code == code
+
+
+def _prepare_no_number_siblings(db_conn: sqlite3.Connection) -> dict[str, str]:
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "5",
+                },
+                _stage("alpha", parent="obj", number=None, start="2027-04-01", end="2027-04-10"),
+                _stage("omega", parent="obj", number=None, start="2027-04-01", end="2027-04-10"),
+            ],
+        },
+    )
+    ids = {str(row[0]): str(row[1]) for row in db_conn.execute("SELECT id, name FROM nodes")}
+    alpha_id = next(node_id for node_id, name in ids.items() if name == "alpha")
+    omega_id = next(node_id for node_id, name in ids.items() if name == "omega")
+    db_conn.execute("UPDATE nodes SET id = ? WHERE id = ?", ("aaa-node", alpha_id))
+    db_conn.execute("UPDATE nodes SET id = ? WHERE id = ?", ("zzz-node", omega_id))
+    db_conn.execute(
+        "UPDATE nodes SET sort_order = 0, created_at = ? WHERE id = ?",
+        ("2027-01-02T00:00:00Z", "aaa-node"),
+    )
+    db_conn.execute(
+        "UPDATE nodes SET sort_order = 0, created_at = ? WHERE id = ?",
+        ("2027-01-01T00:00:00Z", "zzz-node"),
+    )
+    db_conn.commit()
+    return result.created_ids["nodes"]
+
+
+def test_js8_find_without_number_uses_creation_order(db_conn: sqlite3.Connection) -> None:
+    _prepare_no_number_siblings(db_conn)
+
+    found = serialize_find(db_conn, "a")
+
+    assert [item["name"] for item in found] == ["omega", "alpha"]
+
+
+def test_js9_serialize_object_children_are_canonical(db_conn: sqlite3.Connection) -> None:
+    result = import_pack(
+        db_conn,
+        {
+            "version": 1,
+            "nodes": [
+                {
+                    "key": "obj",
+                    "parent": None,
+                    "node_type": "stage",
+                    "name": "Объект",
+                    "number": "5",
+                },
+                _stage("c2", parent="obj", number="5.2", start="2027-04-01", end="2027-04-10"),
+                _stage("c9", parent="obj", number="5.9", start="2027-04-01", end="2027-04-10"),
+                _stage("c10", parent="obj", number="5.10", start="2027-04-01", end="2027-04-10"),
+                _stage("zzz", parent="obj", number=None, start="2027-04-01", end="2027-04-10"),
+            ],
+        },
+    )
+    zzz_id = result.created_ids["nodes"]["zzz"]
+    db_conn.execute(
+        "UPDATE nodes SET sort_order = 0, created_at = '2026-01-01T00:00:00Z' WHERE id = ?",
+        (zzz_id,),
+    )
+
+    payload = serialize_object(db_conn, result.created_ids["nodes"]["obj"])
+
+    assert [child["number"] for child in payload["root"]["children"]] == [
+        "5.2",
+        "5.9",
+        "5.10",
+        None,
+    ]
+    assert payload["root"]["children"][-1]["name"] == "zzz"

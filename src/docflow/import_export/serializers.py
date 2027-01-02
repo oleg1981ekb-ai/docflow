@@ -6,6 +6,7 @@ from datetime import date
 from typing import Any
 
 from docflow.core.date_engine import NodeDateState, add_days, compute_effective_end, days_until
+from docflow.core.ordering import sibling_sort_key
 from docflow.operations.errors import OperationError
 from docflow.operations.graph_loader import load_graph
 
@@ -87,13 +88,41 @@ def _require_node(
     return _node_payload(node_id, rows, states)
 
 
-def _number_sort_key(node: dict[str, Any]) -> tuple[int, tuple[int, ...], str, str]:
-    number = node.get("number")
-    text = str(number) if number is not None else ""
-    components = text.replace("#", ".").split(".")
-    if components and all(component.isdigit() for component in components):
-        return 0, tuple(int(component) for component in components), "", str(node["id"])
-    return 1, (), text, str(node["id"])
+def _number_sort_key(
+    node: dict[str, Any],
+) -> tuple[int, tuple[int, ...] | tuple[int, str, str]]:
+    return sibling_sort_key(
+        node.get("number"),
+        int(node.get("sort_order") or 0),
+        str(node.get("created_at") or ""),
+        str(node["id"]),
+    )
+
+
+def _children_payload(
+    node_id: str,
+    rows: dict[str, dict[str, Any]],
+    states: dict[str, NodeDateState],
+    depth: int,
+) -> list[dict[str, Any]]:
+    if depth <= 0:
+        return []
+    child_ids = [child_id for child_id in states[node_id].children_ids if child_id in rows]
+    child_ids.sort(key=lambda child_id: _number_sort_key(rows[child_id]))
+    children: list[dict[str, Any]] = []
+    for child_id in child_ids:
+        child = _require_node(child_id, rows, states)
+        child["children"] = _children_payload(child_id, rows, states, depth - 1)
+        children.append(child)
+    return children
+
+
+def serialize_node_tree(conn: sqlite3.Connection, node_id: str, depth: int = 1) -> dict[str, Any]:
+    """Node payload with canonical ordered children up to depth (SPEC §7.2)."""
+    rows, states = _context(conn)
+    node = _require_node(node_id, rows, states)
+    node["children"] = _children_payload(node_id, rows, states, depth)
+    return node
 
 
 def serialize_node(conn: sqlite3.Connection, node_id: str) -> dict[str, Any]:
