@@ -1,6 +1,7 @@
 """CLI commands for link management."""
 
 import sqlite3
+from typing import Any
 
 import typer
 
@@ -10,6 +11,7 @@ from docflow.cli._common import (
     open_db_connection,
     resolve_node,
 )
+from docflow.core.ordering import sibling_sort_key
 from docflow.import_export.errors import PackError
 from docflow.operations.errors import OperationError
 from docflow.operations.link import link_create, link_delete
@@ -73,6 +75,17 @@ def delete(
         conn.close()
 
 
+def _node_sort_key(node: tuple[Any, ...]) -> tuple[int, tuple[int, ...] | tuple[int, str, str]]:
+    node_id, number, sort_order, created_at = node
+    return sibling_sort_key(number, int(sort_order), str(created_at), str(node_id))
+
+
+def _display_ref(node: tuple[Any, ...]) -> str:
+    node_id, number, _sort_order, _created_at = node
+    text = str(number).strip() if number is not None else ""
+    return text or str(node_id)
+
+
 @app.command()
 def list(
     ctx: typer.Context,
@@ -81,24 +94,48 @@ def list(
     """List all dependency links."""
     conn = _open_db(ctx)
     try:
-        rows = conn.execute(
+        link_rows = conn.execute(
             "SELECT id, pred_id, succ_id, lag_days, created_at FROM dependencies"
         ).fetchall()
-        data = [
+        node_rows = {
+            str(row[0]): (str(row[0]), row[1], row[2], str(row[3]))
+            for row in conn.execute("SELECT id, number, sort_order, created_at FROM nodes")
+        }
+        links = [
             {
                 "id": str(row[0]),
-                "pred": row[1],
-                "succ": row[2],
+                "pred_id": str(row[1]),
+                "succ_id": str(row[2]),
                 "lag": row[3],
-                "created": str(row[4]),
+                "created_at": str(row[4]),
             }
-            for row in rows
+            for row in link_rows
+        ]
+        links.sort(
+            key=lambda link: (
+                _node_sort_key(node_rows[link["pred_id"]]),
+                _node_sort_key(node_rows[link["succ_id"]]),
+                link["created_at"],
+                link["id"],
+            )
+        )
+        data = [
+            {
+                "id": link["id"],
+                "pred": _display_ref(node_rows[link["pred_id"]]),
+                "succ": _display_ref(node_rows[link["succ_id"]]),
+                "lag": link["lag"],
+                "created": link["created_at"],
+            }
+            for link in links
         ]
         if json_mode:
             emit(data, json_mode=True)
         else:
             for item in data:
-                emit(f"Связь {item['pred']} → {item['succ']} (лаг {item['lag']} дн)")
+                emit(
+                    f"Связь {item['pred']} → {item['succ']} (лаг {item['lag']} дн, id {item['id']})"
+                )
     except OperationError as e:
         handle_error(e)
     finally:

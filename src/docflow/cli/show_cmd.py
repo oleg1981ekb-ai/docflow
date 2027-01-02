@@ -1,6 +1,7 @@
 """CLI commands for show/find/due."""
 
 import sqlite3
+from typing import Any
 
 import typer
 
@@ -13,6 +14,7 @@ from docflow.cli._common import (
 from docflow.import_export.errors import PackError
 from docflow.import_export.serializers import (
     serialize_node,
+    serialize_node_tree,
 )
 from docflow.operations.errors import OperationError
 
@@ -22,6 +24,14 @@ app = typer.Typer()
 def _open_db(ctx: typer.Context) -> sqlite3.Connection:
     db_path = ctx.obj.get("db_path") if ctx.obj else None
     return open_db_connection(db_path)
+
+
+def _render_children(node: dict[str, Any], indent: int = 0) -> None:
+    number = str(node.get("number") or "")
+    name = str(node.get("name") or "")
+    typer.echo(f"{'  ' * indent}{number} {name}".rstrip())
+    for child in node.get("children") or ():
+        _render_children(child, indent + 1)
 
 
 @app.command()
@@ -35,12 +45,11 @@ def show(
     conn = _open_db(ctx)
     try:
         node_id = resolve_node(conn, number)
-        node_data = serialize_node(conn, node_id)
-        # Render formatted card for non-JSON mode
         if json_mode:
-            emit(node_data, json_mode=True)
+            emit(serialize_node_tree(conn, node_id, depth), json_mode=True)
         else:
             # Build human-readable card
+            node_data = serialize_node(conn, node_id)
             lines = [
                 f"Номер: {node_data.get('number', 'N/A')}",
                 f"Название: {node_data.get('name', 'N/A')}",
@@ -53,6 +62,9 @@ def show(
                 f"Эффективное окончание: {node_data.get('effective_end', 'N/A')}",
             ]
             emit("\n".join([ln for ln in lines if ln != "N/A"]))
+            tree = serialize_node_tree(conn, node_id, depth)
+            for child in tree.get("children") or ():
+                _render_children(child, 1)
     except PackError as e:
         handle_error(e)
     except OperationError as e:

@@ -10,7 +10,7 @@
 ## HANDOFF
 - main (точка сверки): 60ce52272d757b1dcad507f7597fce7c4d61501d
 - Next:
-  - TASK 6.1b: порядок номеров в show, find, link list (SPEC §7.2)
+  - TASK 6.1b MERGE: PR #42 (feat/t6-1b-node-order) — после APPROVE; ожидаемый head sha фиксирует архитектор в MERGE-задании
   - TASK 6.1c: init --template и шаблон в export
   - TASK 6.1d: проверка в LibreOffice, тег v1.0.0
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); запасной ревьюер (вне MVP); RTK у Kilo на пробу; DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
