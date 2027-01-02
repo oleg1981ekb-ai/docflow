@@ -8,9 +8,8 @@
 - строк: 283
 
 ## HANDOFF
-- main (точка сверки): 60ce52272d757b1dcad507f7597fce7c4d61501d
+- main (точка сверки): 646e8c6e4320eb598aa6969eddd7110a2fa04071
 - Next:
-  - TASK 6.1b MERGE: PR #42 (feat/t6-1b-node-order) — после APPROVE; ожидаемый head sha фиксирует архитектор в MERGE-задании
   - TASK 6.1c: init --template и шаблон в export
   - TASK 6.1d: проверка в LibreOffice, тег v1.0.0
   - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); запасной ревьюер (вне MVP); RTK у Kilo на пробу; DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
