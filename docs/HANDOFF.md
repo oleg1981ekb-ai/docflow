@@ -29,10 +29,11 @@ updated: 2026-12-30
 - REVIEWER-DOC: docs/instructions/19-reviewer.md; ревьюер OpenCode (Muse Ember 1.1 Free) основной и единственный в MVP, запасной вне MVP; пилот A, B, C пройден
 - DOCS-LIMITS: лимит вывода 20 строк и правило деления в AGENTS.md; стоп после двух раундов REFINE; ESCALATE у ревьюера
 - TASK 6.1a: команда export (XLSX), export-json перенесён на верхний уровень; PR #40 влит (main 69e77587)
+- TASK 6.1b: порядок номеров show/find/link list (SPEC §7.2), ядро core/ordering.py; PR #42 открыт (OPEN), merge не выполнен; тестов 400
 - DOCS-SPLIT: правила дробления и приёмки текстов в 13-architect.md
 
 ## Next
-- TASK 6.1b: порядок номеров в show, find, link list (SPEC §7.2)
+- TASK 6.1b MERGE: PR #42 (feat/t6-1b-node-order) — после APPROVE; ожидаемый head sha фиксирует архитектор в MERGE-задании
 - TASK 6.1c: init --template и шаблон в export
 - TASK 6.1d: проверка в LibreOffice, тег v1.0.0
 - Необязательно: сверка с DeepWiki (индексация подтверждена владельцем 2026-12-22); запасной ревьюер (вне MVP); RTK у Kilo на пробу; DOCS-SYNC-AGENT и бейдж DeepWiki в README (с согласия владельца) после v1.0.0
