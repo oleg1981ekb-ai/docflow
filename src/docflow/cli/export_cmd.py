@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 
 from docflow.cli._common import emit, handle_error, open_db_connection
+from docflow.db.connection import default_template_path
 from docflow.import_export.errors import PackError, pack_error
 from docflow.import_export.json_pack import export_pack
 from docflow.import_export.xlsx_report import write_report
@@ -75,6 +76,7 @@ def export(
         obj_id: str | None = None
         if object_id is not None:
             obj_id = _resolve_export_object(conn, object_id, id_flag=id_flag, roots_only=True)
+        template_path = default_template_path()
         write_report(
             conn,
             out,
@@ -83,6 +85,7 @@ def export(
             hide_done=hide_done,
             traffic_light=traffic_light,
             title=title,
+            template_path=str(template_path) if template_path.is_file() else None,
         )
         if json_mode:
             emit({"exported": True, "file": out}, json_mode=True)

@@ -11,6 +11,7 @@ from docflow.cli.field_cmd import app as field_app
 from docflow.cli.find_cmd import find
 from docflow.cli.history_cmd import history
 from docflow.cli.import_cmd import app as import_app
+from docflow.cli.init_cmd import init
 from docflow.cli.link_cmd import app as link_app
 from docflow.cli.log_cmd import app as log_app
 from docflow.cli.node_cmd import app as node_app
@@ -46,7 +47,8 @@ app.add_typer(log_app, name="log")
 app.add_typer(field_app, name="field")
 app.add_typer(import_app, name="import")
 
-# Top-level commands: show, find, due, history, undo, export, export-json
+# Top-level commands: init, show, find, due, history, undo, export, export-json
+app.command()(init)
 app.command()(show)
 app.command()(find)
 app.command()(due)
