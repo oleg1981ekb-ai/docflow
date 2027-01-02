@@ -123,5 +123,7 @@ def test_link_list_sorts_by_pred_succ_and_shows_numbers(link_db: Any, runner: Cl
         ("zzz-node", "5.9"),
         ("aaa-node", "5.10"),
     ]
-    assert ids["c2"] not in _invoke(runner, "link", "list")
-    assert ids["c10"] not in _invoke(runner, "link", "list")
+    out = _invoke(runner, "link", "list")
+    assert data[0]["id"] in out
+    assert ids["c2"] not in out
+    assert ids["c10"] not in out

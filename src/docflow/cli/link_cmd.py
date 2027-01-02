@@ -133,7 +133,9 @@ def list(
             emit(data, json_mode=True)
         else:
             for item in data:
-                emit(f"Связь {item['pred']} → {item['succ']} (лаг {item['lag']} дн)")
+                emit(
+                    f"Связь {item['pred']} → {item['succ']} (лаг {item['lag']} дн, id {item['id']})"
+                )
     except OperationError as e:
         handle_error(e)
     finally:
